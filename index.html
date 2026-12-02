@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Block Puzzle Studio — Personalizável</title>
+  <title>Block Puzzle Studio — Habilidades por Modo</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -293,25 +293,25 @@
               <button id="closeStudioBtn" type="button" class="text-xs font-bold text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800">✕</button>
             </div>
 
-            <!-- 1. Board / Mechanic -->
+            <!-- 1. Board / Mechanic + Exclusive Skill -->
             <div>
-              <div class="pixel-font text-[7px] text-cyan-300 mb-1">1. ESTILO DE JOGO</div>
+              <div class="pixel-font text-[7px] text-cyan-300 mb-1">1. ESTILO E HABILIDADE EXCLUSIVA</div>
               <div class="grid grid-cols-2 gap-1.5">
                 <button type="button" data-mechanic="bp-8" class="mech-choice choice-btn active rounded-lg px-2 py-1.5 text-left">
                   <div class="mono-font text-xs font-bold">BLOCK PUZZLE 8×8</div>
-                  <div class="text-[10px] opacity-80 leading-tight">Clássico ágil (linhas/colunas)</div>
+                  <div class="text-[10px] opacity-85 leading-tight">💣 Bomba 3×3</div>
                 </button>
                 <button type="button" data-mechanic="bp-9" class="mech-choice choice-btn rounded-lg px-2 py-1.5 text-left">
                   <div class="mono-font text-xs font-bold">BLOCKUDOKU 9×9</div>
-                  <div class="text-[10px] opacity-80 leading-tight">Limpa linhas, colunas e 3×3</div>
+                  <div class="text-[10px] opacity-85 leading-tight">⚡ Raio (limpa linha)</div>
                 </button>
                 <button type="button" data-mechanic="bp-10" class="mech-choice choice-btn rounded-lg px-2 py-1.5 text-left">
                   <div class="mono-font text-xs font-bold">ENCAIXE 10×10</div>
-                  <div class="text-[10px] opacity-80 leading-tight">Tabuleiro amplo livre</div>
+                  <div class="text-[10px] opacity-85 leading-tight">🪄 Peças Mini</div>
                 </button>
                 <button type="button" data-mechanic="falling" class="mech-choice choice-btn rounded-lg px-2 py-1.5 text-left">
                   <div class="mono-font text-xs font-bold">CAINDO 10×20</div>
-                  <div class="text-[10px] opacity-80 leading-tight">Minigame anos 2000</div>
+                  <div class="text-[10px] opacity-85 leading-tight">❄️ Câmera Lenta</div>
                 </button>
               </div>
             </div>
@@ -367,7 +367,7 @@
               <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold text-slate-200">
                 <label class="flex items-center gap-1 cursor-pointer">
                   <input id="optPowers" type="checkbox" checked class="accent-cyan-400" />
-                  <span>Poderes</span>
+                  <span>Habilidade</span>
                 </label>
                 <label class="flex items-center gap-1 cursor-pointer">
                   <input id="optRotate" type="checkbox" checked class="accent-cyan-400" />
@@ -389,7 +389,7 @@
       </div>
     </div>
 
-    <!-- Action & Power-ups Bar -->
+    <!-- Action & Mode-Exclusive Skill Bar -->
     <div id="powerBar" class="grid grid-cols-3 gap-2 px-0.5">
       <button id="btnRotateFit" type="button" title="Girar peça selecionada (R)"
         class="arcade-btn py-2 px-2 rounded-xl bg-gradient-to-b from-fuchsia-400 to-purple-600 text-white font-bold text-xs flex items-center justify-center gap-1 border border-fuchsia-300/40">
@@ -397,11 +397,11 @@
         <span class="mono-font tracking-wide">GIRAR</span>
       </button>
 
-      <button id="btnBomb" type="button" title="Bomba 3x3 (B)"
+      <button id="btnSkill" type="button" title="Habilidade exclusiva do modo (B)"
         class="arcade-btn py-2 px-2 rounded-xl bg-gradient-to-b from-rose-500 to-rose-600 text-white font-bold text-xs flex items-center justify-center gap-1 border border-rose-300/40">
-        <span>💣</span>
-        <span class="mono-font tracking-wide">BOMBA</span>
-        <span id="bombCount" class="px-1.5 py-0.5 rounded bg-black/35 mono-font text-[11px] text-amber-300">2</span>
+        <span id="skillIcon">💣</span>
+        <span id="skillLabel" class="mono-font tracking-wide truncate">BOMBA</span>
+        <span id="skillCount" class="px-1.5 py-0.5 rounded bg-black/35 mono-font text-[11px] text-amber-300">2</span>
       </button>
 
       <button id="btnSwap" type="button" title="Trocar peças (C)"
@@ -462,12 +462,20 @@
   </div>
 
   <p id="hintText" class="text-[11px] text-slate-400 text-center mt-2 px-2">
-    Arraste os blocos para completar linhas ou colunas • Clique em "⚙ Modelos" para mudar o tabuleiro, tema e regras!
+    Cada estilo tem sua própria habilidade! Clique em "⚙ Modelos" para trocar tudo.
   </p>
 
   <script>
     (function () {
-      const STORAGE_KEY = 'block_puzzle_studio_best_v2';
+      const STORAGE_KEY = 'block_puzzle_studio_best_v3';
+
+      // Mode-exclusive Skills metadata
+      const MODE_SKILLS = {
+        'bp-8':    { icon: '💣', label: 'BOMBA',   cls: 'from-rose-500 to-rose-600 border-rose-300/40',      desc: 'Explode 3×3 no tabuleiro' },
+        'bp-9':    { icon: '⚡', label: 'RAIO',    cls: 'from-amber-400 to-orange-500 border-amber-200/50',  desc: 'Limpa uma linha inteira' },
+        'bp-10':   { icon: '🪄', label: 'MINI',    cls: 'from-emerald-400 to-teal-600 border-emerald-200/40', desc: 'Gera 3 peças pequenas' },
+        'falling': { icon: '❄️', label: 'LENTO',   cls: 'from-sky-400 to-blue-600 border-sky-200/40',        desc: 'Desacelera a queda por 8s' }
+      };
 
       // Palettes
       const NEON_COLORS = [
@@ -481,9 +489,14 @@
       ];
       const WOOD_COLOR = { main: '#d97706', light: '#fcd34d', dark: '#92400e', glow: 'rgba(245,158,11,0.4)' };
       const GARBAGE_COLOR = { main: '#64748b', light: '#94a3b8', dark: '#334155', glow: 'rgba(148,163,184,0.35)' };
-      const BOMB_COLOR = { main: '#ef4444', light: '#fef08a', dark: '#991b1b', glow: 'rgba(239,68,68,0.85)' };
+      const SKILL_FX_COLOR = { main: '#fbbf24', light: '#fef08a', dark: '#b45309', glow: 'rgba(251,191,36,0.85)' };
 
-      // Block Puzzle polyominoes (balanced for 8x8, 9x9, 10x10)
+      // Mini shapes (for Encaixe 10x10 Mini Skill)
+      const BP_MINI = [
+        [[1]], [[1, 1]], [[1], [1]], [[1, 1], [1, 1]], [[1, 0], [1, 1]]
+      ];
+
+      // Block Puzzle polyominoes
       const BP_EASY = [
         [[1]], [[1, 1]], [[1], [1]], [[1, 1, 1]], [[1], [1], [1]],
         [[1, 1], [1, 1]], [[1, 0], [1, 1]], [[0, 1], [1, 1]], [[1, 1], [1, 0]], [[1, 1], [0, 1]],
@@ -556,9 +569,11 @@
 
       const powerBar = document.getElementById('powerBar');
       const btnRotateFit = document.getElementById('btnRotateFit');
-      const btnBomb = document.getElementById('btnBomb');
+      const btnSkill = document.getElementById('btnSkill');
+      const skillIcon = document.getElementById('skillIcon');
+      const skillLabel = document.getElementById('skillLabel');
+      const skillCountEl = document.getElementById('skillCount');
       const btnSwap = document.getElementById('btnSwap');
-      const bombCountEl = document.getElementById('bombCount');
       const swapCountEl = document.getElementById('swapCount');
       const pauseBtn = document.getElementById('pauseBtn');
       const soundBtn = document.getElementById('soundBtn');
@@ -611,11 +626,21 @@
       const sfxRotate = () => tone(550, 0.045, 0.028);
       const sfxPlace = () => { tone(230, 0.05, 0.035); tone(330, 0.04, 0.025, 0.02, 'triangle'); };
       const sfxSwap = () => { tone(440, 0.05, 0.03, 0, 'triangle'); tone(660, 0.07, 0.03, 0.045, 'triangle'); };
-      const sfxBombArm = () => { tone(620, 0.06, 0.035, 0, 'sawtooth'); tone(880, 0.08, 0.035, 0.06, 'sawtooth'); };
+      const sfxSkillArm = () => { tone(620, 0.06, 0.035, 0, 'sawtooth'); tone(880, 0.08, 0.035, 0.06, 'sawtooth'); };
       const sfxExplode = () => {
         tone(140, 0.14, 0.07, 0, 'sawtooth');
         tone(95, 0.22, 0.06, 0.06, 'square');
         tone(65, 0.26, 0.05, 0.12, 'sawtooth');
+      };
+      const sfxZap = () => {
+        tone(880, 0.06, 0.05, 0, 'sawtooth');
+        tone(1174, 0.08, 0.05, 0.05, 'square');
+        tone(660, 0.12, 0.04, 0.1, 'triangle');
+      };
+      const sfxSlow = () => {
+        tone(520, 0.1, 0.04, 0, 'sine');
+        tone(390, 0.12, 0.04, 0.08, 'sine');
+        tone(280, 0.18, 0.04, 0.16, 'sine');
       };
       const sfxRise = () => tone(190, 0.1, 0.04, 0, 'triangle');
       const sfxClear = (c) => {
@@ -629,7 +654,7 @@
         tone(196, 0.28, 0.05, 0.39);
       };
 
-      // Active Config — defaults to classic Block Puzzle 8x8 + Neon Pixel!
+      // Active Config
       let config = {
         mechanic: 'bp-8',       // 'bp-8' | 'bp-9' | 'bp-10' | 'falling'
         theme: 'neon-pixel',    // 'neon-pixel' | 'wood-puzzle' | 'pixel-art' | 'lcd-2000' | 'modern-dark'
@@ -641,9 +666,7 @@
       };
       let draftConfig = { ...config };
 
-      function isPuzzleMechanic() {
-        return config.mechanic !== 'falling';
-      }
+      function isPuzzleMechanic() { return config.mechanic !== 'falling'; }
       function getPuzzleGridSize() {
         if (config.mechanic === 'bp-8') return 8;
         if (config.mechanic === 'bp-9') return 9;
@@ -656,10 +679,13 @@
       let linesCleared = 0;
       let level = 1;
       let streak = 0;
-      let bombs = 2;
+      let skillCharges = 2;
       let swaps = 3;
-      let linesTowardBomb = 0;
+      let linesTowardSkill = 0;
       let linesTowardSwap = 0;
+      let skillArmed = false; // used for Bomb (8x8) and Lightning (9x9)
+      let slowMoMs = 0;       // used for Slow-Mo (Falling 10x20)
+
       let isPaused = false;
       let isStudioOpen = false;
       let isGameOver = false;
@@ -676,12 +702,11 @@
       let selectedSlot = -1;
       let dragging = null;
       let hoverCell = null;
-      let bombArmed = false;
       let fitMetrics = { size: 300, cell: 37.5, dpr: 1 };
       let trayMetrics = { width: 300, height: 94, dpr: 1 };
       let clearingCells = [];
 
-      // Falling (10x20) state
+      // Falling state
       const FALL_COLS = 10;
       const FALL_ROWS = 20;
       let fallBoard = [];
@@ -757,7 +782,6 @@
           ctx.lineWidth = 1;
           ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
         } else {
-          // neon-pixel
           ctx.fillStyle = boxAlt ? '#151a36' : ((r + c) % 2 === 0 ? '#0d1024' : '#0a0d1d');
           ctx.fillRect(x, y, size, size);
           ctx.strokeStyle = 'rgba(99, 102, 241, 0.11)';
@@ -766,21 +790,20 @@
         }
       }
 
-      function drawThemedBlock(ctx, x, y, size, color, alpha = 1, isBomb = false) {
+      function drawThemedBlock(ctx, x, y, size, color, alpha = 1) {
         const t = config.theme;
-        const c = t === 'wood-puzzle' && !isBomb && color !== GARBAGE_COLOR ? WOOD_COLOR : color;
+        const c = t === 'wood-puzzle' && color !== GARBAGE_COLOR ? WOOD_COLOR : color;
         ctx.save();
         ctx.globalAlpha = alpha;
 
         if (t === 'lcd-2000') {
           const pad = Math.max(1, size * 0.08);
           const bx = x + pad, by = y + pad, bs = size - pad * 2;
-          const ink = isBomb && Math.floor(pulseTick / 6) % 2 === 0 ? '#4d1f1f' : '#182212';
-          ctx.strokeStyle = ink;
+          ctx.strokeStyle = '#182212';
           ctx.lineWidth = Math.max(1.2, bs * 0.12);
           ctx.strokeRect(bx + 0.5, by + 0.5, bs - 1, bs - 1);
           const ip = bs * 0.25;
-          ctx.fillStyle = ink;
+          ctx.fillStyle = '#182212';
           ctx.fillRect(bx + ip, by + ip, bs - ip * 2, bs - ip * 2);
         } else if (t === 'wood-puzzle' || t === 'modern-dark') {
           const pad = Math.max(1.5, size * 0.06);
@@ -789,12 +812,10 @@
           drawRoundedRect(ctx, bx, by, bs, bs, rad);
           ctx.fillStyle = c.main;
           ctx.fill();
-          // Warm highlight
           drawRoundedRect(ctx, bx + 1.5, by + 1.5, bs - 3, bs * 0.42, Math.max(2, rad - 1));
           ctx.fillStyle = c.light;
           ctx.globalAlpha = alpha * (t === 'wood-puzzle' ? 0.42 : 0.35);
           ctx.fill();
-          // Subtle wood grain line
           if (t === 'wood-puzzle') {
             ctx.globalAlpha = alpha * 0.22;
             ctx.strokeStyle = '#78350f';
@@ -810,7 +831,6 @@
           ctx.lineWidth = 1.4;
           ctx.stroke();
         } else {
-          // neon-pixel OR pixel-art
           const px = Math.floor(x) + 1;
           const py = Math.floor(y) + 1;
           const ps = Math.max(4, Math.floor(size) - 2);
@@ -832,13 +852,8 @@
           ctx.fillRect(px, py + ps - unit, ps, unit);
           ctx.fillRect(px + ps - unit, py, unit, ps);
 
-          if (isBomb) {
-            ctx.fillStyle = Math.floor(pulseTick / 6) % 2 === 0 ? '#fef08a' : '#ffffff';
-            ctx.fillRect(px + unit * 1.5, py + unit * 1.5, ps - unit * 3, ps - unit * 3);
-          } else {
-            ctx.fillStyle = 'rgba(255,255,255,0.28)';
-            ctx.fillRect(px + unit, py + unit, unit, unit);
-          }
+          ctx.fillStyle = 'rgba(255,255,255,0.28)';
+          ctx.fillRect(px + unit, py + unit, unit, unit);
         }
         ctx.restore();
       }
@@ -886,19 +901,30 @@
         floatingTexts.push({ text, col, row, color, alpha: 1, vy: -0.04 });
       }
 
-      // ================== BLOCK PUZZLE ENGINE (8x8 / 9x9 / 10x10) ==================
-      function randomFitPiece() {
-        const hardChance = Math.min(0.68, 0.28 + (level - 1) * 0.045);
-        const pool = Math.random() < hardChance ? BP_HARD : BP_EASY;
-        const shape = pool[Math.floor(Math.random() * pool.length)].map(r => [...r]);
+      // ================== BLOCK PUZZLE ENGINE ==================
+      function makePieceFromShape(shape) {
         const color = NEON_COLORS[Math.floor(Math.random() * NEON_COLORS.length)];
         let cells = 0;
         for (const r of shape) for (const v of r) if (v) cells++;
-        return { shape, color, cells };
+        return { shape: shape.map(r => [...r]), color, cells };
+      }
+
+      function randomFitPiece() {
+        const hardChance = Math.min(0.68, 0.28 + (level - 1) * 0.045);
+        const pool = Math.random() < hardChance ? BP_HARD : BP_EASY;
+        return makePieceFromShape(pool[Math.floor(Math.random() * pool.length)]);
       }
 
       function refillTray() {
         tray = [randomFitPiece(), randomFitPiece(), randomFitPiece()];
+      }
+
+      function refillMiniTray() {
+        tray = [
+          makePieceFromShape(BP_MINI[Math.floor(Math.random() * BP_MINI.length)]),
+          makePieceFromShape(BP_MINI[Math.floor(Math.random() * BP_MINI.length)]),
+          makePieceFromShape(BP_MINI[0]) // Always guarantees at least one 1x1!
+        ];
       }
 
       function canPlaceFit(piece, startRow, startCol) {
@@ -932,10 +958,10 @@
         if (isGameOver) return;
         const anyFits = tray.some(p => canFitPieceAnyRotation(p));
         if (anyFits) {
-          if (!bombArmed) setStatus('JOGANDO');
+          if (!skillArmed) setStatus('JOGANDO');
           return;
         }
-        if (config.enablePowers && (bombs > 0 || swaps > 0)) {
+        if ((config.enablePowers && skillCharges > 0) || swaps > 0) {
           setStatus('USE PODER!');
         } else {
           triggerGameOver('SEM ESPAÇO!', `Pontos finais: ${score}`);
@@ -1037,28 +1063,49 @@
         return true;
       }
 
-      function detonateFitBomb(cr, cc) {
+      // Mode-exclusive skill execution on board click (bp-8 Bomb, bp-9 Lightning)
+      function executeBoardSkillAt(cr, cc) {
         let destroyed = 0;
-        for (let r = cr - 1; r <= cr + 1; r++) {
-          for (let c = cc - 1; c <= cc + 1; c++) {
-            if (r >= 0 && r < gridSize && c >= 0 && c < gridSize) {
-              if (fitGrid[r][c]) {
-                spawnParticles(r, c, fitGrid[r][c], 5);
-                fitGrid[r][c] = null;
-                destroyed++;
-              } else {
-                spawnParticles(r, c, BOMB_COLOR, 2);
+        if (config.mechanic === 'bp-8') {
+          // Bomb 3x3
+          for (let r = cr - 1; r <= cr + 1; r++) {
+            for (let c = cc - 1; c <= cc + 1; c++) {
+              if (r >= 0 && r < gridSize && c >= 0 && c < gridSize) {
+                if (fitGrid[r][c]) {
+                  spawnParticles(r, c, fitGrid[r][c], 5);
+                  fitGrid[r][c] = null;
+                  destroyed++;
+                } else {
+                  spawnParticles(r, c, SKILL_FX_COLOR, 2);
+                }
               }
             }
           }
+          const pts = 50 + destroyed * 25;
+          score += pts;
+          addFloatingText(`BOOM! +${pts}`, cc + 0.5, cr + 0.5, '#fb7185');
+          sfxExplode();
+        } else if (config.mechanic === 'bp-9') {
+          // Lightning: clears entire row cr!
+          for (let c = 0; c < gridSize; c++) {
+            if (fitGrid[cr][c]) {
+              clearingCells.push({ r: cr, c, color: fitGrid[cr][c], progress: 0 });
+              spawnParticles(cr, c, fitGrid[cr][c], 5);
+              fitGrid[cr][c] = null;
+              destroyed++;
+            } else {
+              spawnParticles(cr, c, SKILL_FX_COLOR, 2);
+            }
+          }
+          const pts = 60 + destroyed * 20;
+          score += pts;
+          addFloatingText(`RAIO! +${pts}`, gridSize / 2, cr + 0.5, '#fde047');
+          sfxZap();
         }
-        bombs--;
-        bombArmed = false;
+
+        skillCharges--;
+        skillArmed = false;
         hoverCell = null;
-        const pts = 50 + destroyed * 25;
-        score += pts;
-        addFloatingText(`BOOM! +${pts}`, cc + 0.5, cr + 0.5, '#fb7185');
-        sfxExplode();
         updateHUD();
         checkFitNoMoves();
       }
@@ -1090,7 +1137,6 @@
           }
         }
 
-        // Crisp 3x3 subgrid lines for Blockudoku 9x9
         if (isBlockudoku) {
           puzzleCtx.save();
           puzzleCtx.strokeStyle = config.theme === 'lcd-2000' ? 'rgba(24,34,18,0.45)' : 'rgba(255,255,255,0.22)';
@@ -1115,20 +1161,26 @@
           }
         }
 
-        if (bombArmed && hoverCell && !isGameOver) {
+        // Skill targeting preview (Bomb 3x3 or Lightning Row)
+        if (skillArmed && hoverCell && !isGameOver) {
           const blink = Math.floor(pulseTick / 6) % 2 === 0;
-          for (let r = hoverCell.row - 1; r <= hoverCell.row + 1; r++) {
-            for (let c = hoverCell.col - 1; c <= hoverCell.col + 1; c++) {
-              if (r >= 0 && r < gridSize && c >= 0 && c < gridSize) {
-                puzzleCtx.fillStyle = blink ? 'rgba(244, 63, 94, 0.42)' : 'rgba(250, 204, 21, 0.35)';
-                puzzleCtx.fillRect(c * cell + 1, r * cell + 1, cell - 2, cell - 2);
+          if (config.mechanic === 'bp-8') {
+            for (let r = hoverCell.row - 1; r <= hoverCell.row + 1; r++) {
+              for (let c = hoverCell.col - 1; c <= hoverCell.col + 1; c++) {
+                if (r >= 0 && r < gridSize && c >= 0 && c < gridSize) {
+                  puzzleCtx.fillStyle = blink ? 'rgba(244, 63, 94, 0.42)' : 'rgba(250, 204, 21, 0.35)';
+                  puzzleCtx.fillRect(c * cell + 1, r * cell + 1, cell - 2, cell - 2);
+                }
               }
             }
+          } else if (config.mechanic === 'bp-9') {
+            puzzleCtx.fillStyle = blink ? 'rgba(250, 204, 21, 0.4)' : 'rgba(249, 115, 22, 0.32)';
+            puzzleCtx.fillRect(0, hoverCell.row * cell + 1, size, cell - 2);
           }
         }
 
         const activeSlot = dragging ? dragging.slot : selectedSlot;
-        const activePiece = !bombArmed && activeSlot >= 0 ? tray[activeSlot] : null;
+        const activePiece = !skillArmed && activeSlot >= 0 ? tray[activeSlot] : null;
         if (config.showGhost && activePiece && hoverCell && !isGameOver) {
           const valid = canPlaceFit(activePiece, hoverCell.row, hoverCell.col);
           if (valid) {
@@ -1222,7 +1274,7 @@
       function randomFallPiece(excludeName = null) {
         const pool = excludeName ? TETROMINOES.filter(p => p.name !== excludeName) : TETROMINOES;
         const t = pool[Math.floor(Math.random() * pool.length)];
-        return { name: t.name, matrix: t.matrix.map(r => [...r]), color: NEON_COLORS[t.ci], isBomb: false };
+        return { name: t.name, matrix: t.matrix.map(r => [...r]), color: NEON_COLORS[t.ci] };
       }
 
       function spawnFallPiece() {
@@ -1256,7 +1308,7 @@
       }
 
       function rotateFall() {
-        if (isPaused || isStudioOpen || isGameOver || flashingRows.length > 0 || !currentFall || currentFall.isBomb) return;
+        if (isPaused || isStudioOpen || isGameOver || flashingRows.length > 0 || !currentFall) return;
         const rot = rotateMatrix(currentFall.matrix);
         for (const k of [0, -1, 1, -2, 2]) {
           if (!fallCollides(rot, currentFall.x + k, currentFall.y)) {
@@ -1290,23 +1342,6 @@
       }
 
       function lockFallPiece() {
-        if (currentFall.isBomb) {
-          let destroyed = 0;
-          for (let r = currentFall.y - 1; r <= currentFall.y + 1; r++) {
-            for (let c = currentFall.x - 1; c <= currentFall.x + 1; c++) {
-              if (r >= 0 && r < FALL_ROWS && c >= 0 && c < FALL_COLS && fallBoard[r][c]) {
-                spawnParticles(r, c, fallBoard[r][c], 5);
-                fallBoard[r][c] = null;
-                destroyed++;
-              }
-            }
-          }
-          score += 50 + destroyed * 25;
-          sfxExplode();
-          updateHUD();
-          spawnFallPiece();
-          return;
-        }
         const { matrix, x, y, color } = currentFall;
         for (let r = 0; r < matrix.length; r++) {
           for (let c = 0; c < matrix[r].length; c++) {
@@ -1403,6 +1438,11 @@
           }
         }
 
+        if (slowMoMs > 0) {
+          fallCtx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+          fallCtx.fillRect(0, 0, w, h);
+        }
+
         if (config.showGhost && currentFall && !isGameOver) {
           let gy = currentFall.y;
           while (!fallCollides(currentFall.matrix, currentFall.x, gy + 1)) gy++;
@@ -1421,7 +1461,7 @@
           for (let r = 0; r < currentFall.matrix.length; r++) {
             for (let c = 0; c < currentFall.matrix[r].length; c++) {
               if (currentFall.matrix[r][c] && currentFall.y + r >= 0) {
-                drawThemedBlock(fallCtx, (currentFall.x + c) * cell, (currentFall.y + r) * cell, cell, currentFall.color, 1, currentFall.isBomb);
+                drawThemedBlock(fallCtx, (currentFall.x + c) * cell, (currentFall.y + r) * cell, cell, currentFall.color, 1);
               }
             }
           }
@@ -1467,11 +1507,11 @@
       // ================== SHARED ACTIONS ==================
       function rechargePowers(cleared) {
         if (!config.enablePowers) return;
-        linesTowardBomb += cleared;
+        linesTowardSkill += cleared;
         linesTowardSwap += cleared;
-        if (linesTowardBomb >= 6) {
-          bombs = Math.min(5, bombs + Math.floor(linesTowardBomb / 6));
-          linesTowardBomb %= 6;
+        if (linesTowardSkill >= 6) {
+          skillCharges = Math.min(5, skillCharges + Math.floor(linesTowardSkill / 6));
+          linesTowardSkill %= 6;
         }
         if (linesTowardSwap >= 4) {
           swaps = Math.min(5, swaps + Math.floor(linesTowardSwap / 4));
@@ -1483,7 +1523,7 @@
         if (isPaused || isStudioOpen || isGameOver) return;
         if (!isPuzzleMechanic()) { rotateFall(); return; }
         if (!config.enableRotate) return;
-        bombArmed = false;
+        skillArmed = false;
         let slot = selectedSlot;
         if (slot < 0 || !tray[slot]) slot = tray.findIndex(p => p !== null);
         if (slot < 0 || !tray[slot]) return;
@@ -1493,27 +1533,47 @@
         updateHUD();
       }
 
-      function handleBombAction() {
-        if (!config.enablePowers || isPaused || isStudioOpen || isGameOver || bombs <= 0) return;
-        if (isPuzzleMechanic()) {
-          bombArmed = !bombArmed;
-          if (bombArmed) { selectedSlot = -1; dragging = null; setStatus('MIRAR BOMBA'); sfxBombArm(); }
-          else setStatus('JOGANDO');
+      function handleSkillAction() {
+        if (!config.enablePowers || isPaused || isStudioOpen || isGameOver || skillCharges <= 0) return;
+
+        if (config.mechanic === 'bp-8' || config.mechanic === 'bp-9') {
+          skillArmed = !skillArmed;
+          if (skillArmed) {
+            selectedSlot = -1;
+            dragging = null;
+            setStatus(config.mechanic === 'bp-8' ? 'MIRAR BOMBA' : 'MIRAR RAIO');
+            sfxSkillArm();
+          } else {
+            setStatus('JOGANDO');
+          }
           updateHUD();
-        } else if (currentFall && !currentFall.isBomb) {
-          bombs--;
-          const cx = Math.min(FALL_COLS - 1, Math.max(0, currentFall.x + Math.floor(currentFall.matrix[0].length / 2)));
-          currentFall = { name: 'BOMB', matrix: [[1]], color: BOMB_COLOR, isBomb: true, x: cx, y: Math.max(0, currentFall.y) };
-          sfxBombArm();
+        } else if (config.mechanic === 'bp-10') {
+          // Mini-Pieces Skill: replaces tray with 3 tiny pieces
+          skillCharges--;
+          selectedSlot = -1;
+          dragging = null;
+          refillMiniTray();
+          sfxZap();
+          addFloatingText('MINI PEÇAS!', 5, 5, '#34d399');
+          updateHUD();
+          checkFitNoMoves();
+        } else if (config.mechanic === 'falling') {
+          // Slow-Mo Skill: 8 seconds slow fall
+          if (slowMoMs > 0) return;
+          skillCharges--;
+          slowMoMs = 8000;
+          setStatus('CÂMERA LENTA');
+          sfxSlow();
+          addFloatingText('LENTO 8s!', 5, 10, '#38bdf8');
           updateHUD();
         }
       }
 
       function handleSwapAction() {
-        if (!config.enablePowers || isPaused || isStudioOpen || isGameOver || swaps <= 0) return;
+        if (isPaused || isStudioOpen || isGameOver || swaps <= 0) return;
         if (isPuzzleMechanic()) {
           swaps--;
-          bombArmed = false;
+          skillArmed = false;
           selectedSlot = -1;
           dragging = null;
           refillTray();
@@ -1544,7 +1604,8 @@
       }
 
       function getFallDropMs() {
-        return Math.max(95, 720 - (level - 1) * 68);
+        const base = Math.max(95, 720 - (level - 1) * 68);
+        return slowMoMs > 0 ? base * 2.4 : base;
       }
 
       function formatTime(ms) {
@@ -1570,28 +1631,35 @@
           meterVal.textContent = String(linesCleared).padStart(2, '0');
         }
 
-        bombCountEl.textContent = String(bombs);
+        // Update mode-exclusive skill button appearance
+        const sk = MODE_SKILLS[config.mechanic];
+        skillIcon.textContent = sk.icon;
+        skillLabel.textContent = sk.label;
+        btnSkill.title = `${sk.desc} (Tecla B)`;
+        btnSkill.className = `arcade-btn py-2 px-2 rounded-xl bg-gradient-to-b ${sk.cls} text-white font-bold text-xs flex items-center justify-center gap-1 border`;
+
+        skillCountEl.textContent = String(skillCharges);
         swapCountEl.textContent = String(swaps);
 
         const showRotateBtn = isPuzzleMechanic() && config.enableRotate;
+        const showSkillBtn = config.enablePowers;
         btnRotateFit.classList.toggle('hidden', !showRotateBtn);
-        btnBomb.classList.toggle('hidden', !config.enablePowers);
-        btnSwap.classList.toggle('hidden', !config.enablePowers);
+        btnSkill.classList.toggle('hidden', !showSkillBtn);
 
-        const visibleCount = (showRotateBtn ? 1 : 0) + (config.enablePowers ? 2 : 0);
-        powerBar.classList.toggle('hidden', visibleCount === 0);
+        const visibleCount = (showRotateBtn ? 1 : 0) + (showSkillBtn ? 1 : 0) + 1;
         powerBar.classList.remove('grid-cols-1', 'grid-cols-2', 'grid-cols-3');
-        if (visibleCount > 0) powerBar.classList.add(`grid-cols-${visibleCount}`);
+        powerBar.classList.add(`grid-cols-${visibleCount}`);
 
-        btnBomb.disabled = bombs <= 0 || isGameOver || (!isPuzzleMechanic() && currentFall && currentFall.isBomb);
-        btnBomb.classList.toggle('armed', bombArmed);
+        btnSkill.disabled = skillCharges <= 0 || isGameOver || (config.mechanic === 'falling' && slowMoMs > 0);
+        btnSkill.classList.toggle('armed', skillArmed || slowMoMs > 0);
         btnSwap.disabled = swaps <= 0 || isGameOver;
         btnRotateFit.disabled = isGameOver;
       }
 
       function triggerGameOver(title, sub) {
         isGameOver = true;
-        bombArmed = false;
+        skillArmed = false;
+        slowMoMs = 0;
         dragging = null;
         selectedSlot = -1;
         setStatus('FIM');
@@ -1614,7 +1682,7 @@
         draftConfig = { ...config };
         isStudioOpen = true;
         isPaused = true;
-        bombArmed = false;
+        skillArmed = false;
         setStatus('MODELOS');
         statusOverlayContent.classList.add('hidden');
         studioOverlayContent.classList.remove('hidden');
@@ -1650,7 +1718,7 @@
           setStatus('PAUSA');
           showStatusOverlay('PAUSA', 'Toque em CONTINUAR para voltar', 'CONTINUAR');
         } else {
-          setStatus(bombArmed ? 'MIRAR BOMBA' : 'JOGANDO');
+          setStatus(skillArmed ? 'MIRANDO' : (slowMoMs > 0 ? 'CÂMERA LENTA' : 'JOGANDO'));
           screenOverlay.classList.add('hidden');
           lastTime = performance.now();
         }
@@ -1667,9 +1735,8 @@
         const modeLabel = { classic: 'CLÁSSICO', rising: 'SUBINDO', timed: '2 MIN' }[config.mode];
         modeHeaderTag.textContent = `${mechLabel} • ${modeLabel}`;
 
-        hintText.textContent = isPuz
-          ? 'Arraste ou clique para encaixar • Teclas: R girar, B bomba, C trocar, P pausar • ⚙ Modelos para trocar tudo'
-          : 'Teclado: ◀ ▶ mover • ▲ girar • ▼ descer • Espaço queda • B bomba • C trocar • ⚙ Modelos para trocar tudo';
+        const sk = MODE_SKILLS[config.mechanic];
+        hintText.textContent = `Habilidade deste modo: ${sk.icon} ${sk.label} (${sk.desc}) • Clique em "⚙ Modelos" para trocar tudo`;
       }
 
       function initGame() {
@@ -1678,11 +1745,12 @@
         linesCleared = 0;
         level = config.startLevel;
         streak = 0;
-        bombs = 2;
+        skillCharges = 2;
         swaps = 3;
-        linesTowardBomb = 0;
+        linesTowardSkill = 0;
         linesTowardSwap = 0;
-        bombArmed = false;
+        skillArmed = false;
+        slowMoMs = 0;
         timeLeftMs = 120000;
         riseCounterMs = 0;
         isPaused = false;
@@ -1746,6 +1814,14 @@
         pulseTick++;
 
         if (!isPaused && !isStudioOpen && !isGameOver) {
+          if (slowMoMs > 0) {
+            slowMoMs = Math.max(0, slowMoMs - dt);
+            if (slowMoMs === 0) {
+              setStatus('JOGANDO');
+              updateHUD();
+            }
+          }
+
           if (config.mode === 'timed') {
             timeLeftMs -= dt;
             if (timeLeftMs <= 0) {
@@ -1810,7 +1886,7 @@
         const rect = trayCanvas.getBoundingClientRect();
         const slot = Math.min(2, Math.max(0, Math.floor(((e.clientX - rect.left) / rect.width) * 3)));
         if (!tray[slot]) return;
-        bombArmed = false;
+        skillArmed = false;
         setStatus('JOGANDO');
         updateHUD();
         pointerDownInfo = { slot, startX: e.clientX, startY: e.clientY, isTouch: e.pointerType === 'touch', moved: false };
@@ -1830,7 +1906,7 @@
             dragging.pointerY = e.clientY;
             hoverCell = getFitCellFromPointer(e.clientX, e.clientY, dragging.piece, dragging.isTouch);
           }
-        } else if (bombArmed) {
+        } else if (skillArmed) {
           hoverCell = getFitCellFromPointer(e.clientX, e.clientY, null, false);
         } else if (selectedSlot >= 0 && tray[selectedSlot]) {
           hoverCell = getFitCellFromPointer(e.clientX, e.clientY, tray[selectedSlot], false);
@@ -1855,9 +1931,9 @@
       puzzleCanvas.addEventListener('pointerdown', (e) => {
         if (!isPuzzleMechanic() || isPaused || isStudioOpen || isGameOver) return;
         ensureAudio();
-        if (bombArmed) {
+        if (skillArmed) {
           const target = getFitCellFromPointer(e.clientX, e.clientY, null, false);
-          if (target) detonateFitBomb(target.row, target.col);
+          if (target) executeBoardSkillAt(target.row, target.col);
           return;
         }
         if (selectedSlot >= 0 && tray[selectedSlot]) {
@@ -1891,7 +1967,7 @@
       document.getElementById('btnDrop').addEventListener('pointerdown', (e) => { e.preventDefault(); ensureAudio(); hardDropFall(); });
 
       btnRotateFit.addEventListener('click', () => { ensureAudio(); handleRotateAction(); });
-      btnBomb.addEventListener('click', () => { ensureAudio(); handleBombAction(); });
+      btnSkill.addEventListener('click', () => { ensureAudio(); handleSkillAction(); });
       btnSwap.addEventListener('click', () => { ensureAudio(); handleSwapAction(); });
 
       openStudioBtn.addEventListener('click', () => { ensureAudio(); if (isStudioOpen) closeStudioModal(); else openStudioModal(); });
@@ -1927,7 +2003,7 @@
         if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(e.code)) e.preventDefault();
         ensureAudio();
         if (e.code === 'KeyP') { togglePause(); return; }
-        if (e.code === 'KeyB') { handleBombAction(); return; }
+        if (e.code === 'KeyB') { handleSkillAction(); return; }
         if (e.code === 'KeyC') { handleSwapAction(); return; }
         if (e.code === 'KeyR') { handleRotateAction(); return; }
         if (!isPuzzleMechanic()) {
