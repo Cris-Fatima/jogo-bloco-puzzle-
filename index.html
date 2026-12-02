@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Block Puzzle Studio — Personalizável</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    :root {
+      --page-bg: radial-gradient(circle at 20% 10%, rgba(168, 85, 247, 0.2), transparent 45%),
+                 radial-gradient(circle at 80% 90%, rgba(34, 211, 238, 0.16), transparent 45%),
+                 #070812;
+      --shell-bg: linear-gradient(155deg, #1d1f33 0%, #111322 100%);
+      --shell-border: #35395c;
+      --bezel-bg: #090a12;
+      --bezel-border: #2b2f52;
+      --screen-bg: #0b0d1b;
+      --hud-bg: #12162b;
+      --hud-border: rgba(34, 211, 238, 0.28);
+      --hud-label: #67e8f9;
+      --hud-value: #f0f9ff;
+      --brand-color: #67e8f9;
+      --scanline-opacity: 0.12;
+    }
+
+    body[data-theme="wood-puzzle"] {
+      --page-bg: radial-gradient(circle at top, #451a03 0%, #1c1008 80%);
+      --shell-bg: linear-gradient(155deg, #5c3317 0%, #3b1f0d 100%);
+      --shell-border: #854d27;
+      --bezel-bg: #291509;
+      --bezel-border: #6b3b1a;
+      --screen-bg: #361c0c;
+      --hud-bg: rgba(92, 51, 23, 0.65);
+      --hud-border: rgba(245, 158, 11, 0.35);
+      --hud-label: #fcd34d;
+      --hud-value: #fffbeb;
+      --brand-color: #fcd34d;
+      --scanline-opacity: 0;
+    }
+
+    body[data-theme="pixel-art"] {
+      --page-bg: radial-gradient(circle at top, #2e1065 0%, #0f172a 75%);
+      --shell-bg: linear-gradient(155deg, #272744 0%, #17172b 100%);
+      --shell-border: #4f46e5;
+      --bezel-bg: #11111d;
+      --bezel-border: #3730a3;
+      --screen-bg: #141628;
+      --hud-bg: #1e213d;
+      --hud-border: rgba(250, 204, 21, 0.35);
+      --hud-label: #fde047;
+      --hud-value: #ffffff;
+      --brand-color: #fde047;
+      --scanline-opacity: 0.08;
+    }
+
+    body[data-theme="lcd-2000"] {
+      --page-bg: radial-gradient(circle at top, #27272a 0%, #09090b 80%);
+      --shell-bg: linear-gradient(145deg, #2e313a 0%, #1d1f26 100%);
+      --shell-border: #454957;
+      --bezel-bg: #141519;
+      --bezel-border: #0a0b0e;
+      --screen-bg: linear-gradient(160deg, #a8b78e 0%, #96a77c 100%);
+      --hud-bg: rgba(24, 34, 18, 0.08);
+      --hud-border: rgba(24, 34, 18, 0.3);
+      --hud-label: #24331b;
+      --hud-value: #141e0e;
+      --brand-color: #fbbf24;
+      --scanline-opacity: 0;
+    }
+
+    body[data-theme="modern-dark"] {
+      --page-bg: radial-gradient(circle at top, #1e293b 0%, #0f172a 75%);
+      --shell-bg: linear-gradient(155deg, #1e293b 0%, #0f172a 100%);
+      --shell-border: #334155;
+      --bezel-bg: #0b1120;
+      --bezel-border: #1e293b;
+      --screen-bg: #0f172a;
+      --hud-bg: rgba(30, 41, 59, 0.85);
+      --hud-border: rgba(148, 163, 184, 0.22);
+      --hud-label: #94a3b8;
+      --hud-value: #f8fafc;
+      --brand-color: #38bdf8;
+      --scanline-opacity: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--page-bg);
+      color: #f4f4f5;
+      margin: 0;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+    .pixel-font { font-family: 'Press Start 2P', monospace; }
+    .mono-font { font-family: 'Share Tech Mono', monospace; }
+
+    .console-shell {
+      background: var(--shell-bg);
+      border: 2px solid var(--shell-border);
+      box-shadow:
+        0 24px 55px rgba(0, 0, 0, 0.72),
+        inset 0 2px 3px rgba(255, 255, 255, 0.1),
+        inset 0 -5px 10px rgba(0, 0, 0, 0.55);
+    }
+    .screen-bezel {
+      background: var(--bezel-bg);
+      border: 2px solid var(--bezel-border);
+      box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.85);
+    }
+    .game-screen {
+      background: var(--screen-bg);
+      position: relative;
+    }
+    .game-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, var(--scanline-opacity)) 0px,
+        rgba(0, 0, 0, var(--scanline-opacity)) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      z-index: 4;
+    }
+    .hud-card {
+      background: var(--hud-bg);
+      border: 1px solid var(--hud-border);
+    }
+    .hud-label { color: var(--hud-label); }
+    .hud-value { color: var(--hud-value); }
+    .brand-text { color: var(--brand-color); }
+
+    .arcade-btn {
+      box-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.6),
+        inset 0 2px 2px rgba(255, 255, 255, 0.28);
+      transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.1s ease;
+    }
+    .arcade-btn:active, .arcade-btn.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+    .arcade-btn:disabled {
+      opacity: 0.4;
+      filter: grayscale(0.65);
+      cursor: not-allowed;
+    }
+    .arcade-btn.armed {
+      box-shadow: 0 0 16px rgba(244, 63, 94, 0.9), 0 2px 0 rgba(0, 0, 0, 0.65);
+      transform: translateY(1px);
+    }
+    .util-btn {
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      transition: transform 0.06s ease;
+    }
+    .util-btn:active { transform: translateY(2px); }
+
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+    body[data-theme="neon-pixel"] canvas,
+    body[data-theme="pixel-art"] canvas {
+      image-rendering: pixelated;
+    }
+
+    .choice-btn {
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      transition: all 0.12s ease;
+    }
+    .choice-btn.active {
+      background: linear-gradient(135deg, #22d3ee, #818cf8);
+      color: #090a12;
+      border-color: #67e8f9;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.4);
+    }
+  </style>
+</head>
+<body data-theme="neon-pixel" class="flex flex-col items-center justify-center p-2 sm:p-4 min-h-[100dvh]">
+  <!-- Handheld Block Puzzle Console -->
+  <div class="console-shell w-full max-w-[440px] rounded-[28px] p-3.5 sm:p-4 flex flex-col gap-2.5">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between gap-2 px-1">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-block w-2.5 h-2.5 shrink-0 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>
+        <span class="pixel-font text-[9px] sm:text-[10px] tracking-wider brand-text truncate">BLOCK PUZZLE</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="modeHeaderTag" class="mono-font text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-white/10 border border-white/15 text-slate-200">
+          8×8 • CLÁSSICO
+        </span>
+        <button id="openStudioBtn" type="button"
+          class="arcade-btn px-2.5 py-1 rounded-lg bg-gradient-to-r from-fuchsia-500 to-cyan-400 text-slate-950 font-extrabold text-[10px] tracking-wide uppercase flex items-center gap-1">
+          <span>⚙</span>
+          <span>Modelos</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Screen Bezel -->
+    <div class="screen-bezel rounded-2xl p-2">
+      <div class="game-screen rounded-xl p-2 flex flex-col gap-2 overflow-hidden">
+        <!-- HUD Row -->
+        <div class="grid grid-cols-4 gap-1.5 z-10">
+          <div class="hud-card rounded-md px-1.5 py-1 text-center">
+            <div class="pixel-font text-[6px] hud-label uppercase">Pontos</div>
+            <div id="scoreEl" class="mono-font text-base font-bold hud-value leading-tight">00000</div>
+          </div>
+          <div class="hud-card rounded-md px-1.5 py-1 text-center">
+            <div class="pixel-font text-[6px] hud-label uppercase">Recorde</div>
+            <div id="bestEl" class="mono-font text-base font-bold hud-value leading-tight">00000</div>
+          </div>
+          <div class="hud-card rounded-md px-1.5 py-1 text-center">
+            <div class="pixel-font text-[6px] hud-label uppercase">Nível</div>
+            <div id="levelEl" class="mono-font text-base font-bold hud-value leading-tight">01</div>
+          </div>
+          <div class="hud-card rounded-md px-1.5 py-1 text-center">
+            <div id="meterLabel" class="pixel-font text-[6px] hud-label uppercase">Linhas</div>
+            <div id="meterVal" class="mono-font text-base font-bold hud-value leading-tight">00</div>
+          </div>
+        </div>
+
+        <!-- BLOCK PUZZLE (8x8 / 9x9 Blockudoku / 10x10) AREA -->
+        <div id="puzzleArea" class="flex flex-col gap-2 z-10">
+          <div class="w-full aspect-square max-w-[360px] mx-auto border-2 border-white/15 rounded-lg p-1 relative">
+            <canvas id="puzzleBoardCanvas" class="w-full h-full"></canvas>
+          </div>
+          <div class="w-full h-[94px] sm:h-[104px] border border-white/15 rounded-lg p-1 relative">
+            <canvas id="trayCanvas" class="w-full h-full"></canvas>
+          </div>
+        </div>
+
+        <!-- FALLING (10x20) AREA -->
+        <div id="fallingArea" class="hidden flex gap-2.5 items-stretch z-10">
+          <div class="flex-1 flex items-center justify-center border-2 border-white/15 rounded-lg p-1">
+            <canvas id="fallBoardCanvas" class="w-full max-w-[195px] aspect-[1/2]"></canvas>
+          </div>
+          <div class="w-[104px] sm:w-[112px] flex flex-col justify-between py-0.5">
+            <div class="hud-card rounded-md p-1.5">
+              <div class="pixel-font text-[6px] hud-label uppercase mb-1 text-center">Próxima</div>
+              <div class="flex items-center justify-center rounded p-1 border border-white/10">
+                <canvas id="nextCanvas" class="w-[68px] h-[68px]"></canvas>
+              </div>
+            </div>
+            <div class="hud-card rounded-md p-2 text-center space-y-1">
+              <div class="pixel-font text-[6px] hud-label uppercase">Status</div>
+              <div id="fallStatusText" class="mono-font text-xs font-bold hud-value">JOGANDO</div>
+            </div>
+            <div class="hud-card rounded-md p-2 text-center">
+              <div class="pixel-font text-[6px] hud-label uppercase">Linhas</div>
+              <div id="fallLinesEl" class="mono-font text-base font-bold hud-value">00</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- OVERLAY: Pause / Game Over / Customizer -->
+        <div id="screenOverlay" class="hidden absolute inset-0 bg-[#070914]/94 backdrop-blur-[3px] flex flex-col items-center justify-center p-3 text-center z-20 overflow-y-auto">
+          <!-- Status (Pause / Game Over) -->
+          <div id="statusOverlayContent" class="w-full max-w-[270px] flex flex-col items-center">
+            <div id="overlayTitle" class="pixel-font text-sm sm:text-base text-cyan-300 mb-2">PAUSA</div>
+            <div id="overlaySub" class="mono-font text-sm text-indigo-200 mb-4">Toque em CONTINUAR para voltar</div>
+            <div class="flex flex-col gap-2 w-full">
+              <button id="overlayPrimaryBtn" type="button"
+                class="w-full py-2.5 rounded-lg bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950 pixel-font text-[10px] font-bold active:scale-95 transition">
+                CONTINUAR
+              </button>
+              <button id="overlayStudioBtn" type="button"
+                class="w-full py-2 rounded-lg bg-slate-800 border border-indigo-400/40 text-indigo-200 pixel-font text-[9px] active:scale-95 transition">
+                ESCOLHER MODELO E MODO
+              </button>
+            </div>
+          </div>
+
+          <!-- Studio Customizer Panel -->
+          <div id="studioOverlayContent" class="hidden w-full max-w-[335px] flex flex-col gap-2.5 text-left my-auto">
+            <div class="flex items-center justify-between">
+              <span class="pixel-font text-[10px] text-fuchsia-300">MONTE SEU BLOCK PUZZLE</span>
+              <button id="closeStudioBtn" type="button" class="text-xs font-bold text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800">✕</button>
+            </div>
+
+            <!-- 1. Board / Mechanic -->
+            <div>
+              <div class="pixel-font text-[7px] text-cyan-300 mb-1">1. ESTILO DE JOGO</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" data-mechanic="bp-8" class="mech-choice choice-btn active rounded-lg px-2 py-1.5 text-left">
+                  <div class="mono-font text-xs font-bold">BLOCK PUZZLE 8×8</div>
+                  <div class="text-[10px] opacity-80 leading-tight">Clássico ágil (linhas/colunas)</div>
+                </button>
+                <button type="button" data-mechanic="bp-9" class="mech-choice choice-btn rounded-lg px-2 py-1.5 text-left">
+                  <div class="mono-font text-xs font-bold">BLOCKUDOKU 9×9</div>
+                  <div class="text-[10px] opacity-80 leading-tight">Limpa linhas, colunas e 3×3</div>
+                </button>
+                <button type="button" data-mechanic="bp-10" class="mech-choice choice-btn rounded-lg px-2 py-1.5 text-left">
+                  <div class="mono-font text-xs font-bold">ENCAIXE 10×10</div>
+                  <div class="text-[10px] opacity-80 leading-tight">Tabuleiro amplo livre</div>
+                </button>
+                <button type="button" data-mechanic="falling" class="mech-choice choice-btn rounded-lg px-2 py-1.5 text-left">
+                  <div class="mono-font text-xs font-bold">CAINDO 10×20</div>
+                  <div class="text-[10px] opacity-80 leading-tight">Minigame anos 2000</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. Visual Theme -->
+            <div>
+              <div class="pixel-font text-[7px] text-cyan-300 mb-1">2. MODELO VISUAL</div>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" data-theme-choice="neon-pixel" class="theme-choice choice-btn active rounded-lg px-1.5 py-1.5 mono-font text-[11px] font-bold text-center">
+                  Neon Pixel
+                </button>
+                <button type="button" data-theme-choice="wood-puzzle" class="theme-choice choice-btn rounded-lg px-1.5 py-1.5 mono-font text-[11px] font-bold text-center">
+                  Madeira
+                </button>
+                <button type="button" data-theme-choice="pixel-art" class="theme-choice choice-btn rounded-lg px-1.5 py-1.5 mono-font text-[11px] font-bold text-center">
+                  Pixel 16-bit
+                </button>
+                <button type="button" data-theme-choice="lcd-2000" class="theme-choice choice-btn rounded-lg px-1.5 py-1.5 mono-font text-[11px] font-bold text-center">
+                  LCD 2000s
+                </button>
+                <button type="button" data-theme-choice="modern-dark" class="theme-choice choice-btn rounded-lg px-1.5 py-1.5 mono-font text-[11px] font-bold text-center col-span-2">
+                  Escuro Moderno
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Challenge Mode -->
+            <div>
+              <div class="pixel-font text-[7px] text-cyan-300 mb-1">3. MODO DE DESAFIO</div>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" data-mode="classic" class="mode-choice choice-btn active rounded-lg py-1.5 px-1 mono-font text-[11px] font-bold text-center">
+                  Clássico
+                </button>
+                <button type="button" data-mode="rising" class="mode-choice choice-btn rounded-lg py-1.5 px-1 mono-font text-[11px] font-bold text-center">
+                  Subindo
+                </button>
+                <button type="button" data-mode="timed" class="mode-choice choice-btn rounded-lg py-1.5 px-1 mono-font text-[11px] font-bold text-center">
+                  2 Minutos
+                </button>
+              </div>
+            </div>
+
+            <!-- 4. Speed / Level + Feature Toggles -->
+            <div class="bg-slate-900/85 border border-slate-700/80 rounded-lg p-2 space-y-2">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="pixel-font text-[7px] text-cyan-300">NÍVEL / VELOCIDADE</span>
+                  <span id="speedSliderVal" class="mono-font text-xs font-bold text-amber-300">Nível 1</span>
+                </div>
+                <input id="speedSlider" type="range" min="1" max="10" value="1" class="w-full accent-cyan-400 cursor-pointer" />
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5 text-[10px] font-bold text-slate-200">
+                <label class="flex items-center gap-1 cursor-pointer">
+                  <input id="optPowers" type="checkbox" checked class="accent-cyan-400" />
+                  <span>Poderes</span>
+                </label>
+                <label class="flex items-center gap-1 cursor-pointer">
+                  <input id="optRotate" type="checkbox" checked class="accent-cyan-400" />
+                  <span>Girar</span>
+                </label>
+                <label class="flex items-center gap-1 cursor-pointer">
+                  <input id="optGhost" type="checkbox" checked class="accent-cyan-400" />
+                  <span>Sombra</span>
+                </label>
+              </div>
+            </div>
+
+            <button id="applyStudioBtn" type="button"
+              class="w-full py-2.5 rounded-lg bg-gradient-to-r from-fuchsia-500 to-cyan-400 text-slate-950 pixel-font text-[10px] font-bold shadow-[0_0_14px_rgba(34,211,238,0.4)] active:scale-95 transition">
+              APLICAR E JOGAR
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action & Power-ups Bar -->
+    <div id="powerBar" class="grid grid-cols-3 gap-2 px-0.5">
+      <button id="btnRotateFit" type="button" title="Girar peça selecionada (R)"
+        class="arcade-btn py-2 px-2 rounded-xl bg-gradient-to-b from-fuchsia-400 to-purple-600 text-white font-bold text-xs flex items-center justify-center gap-1 border border-fuchsia-300/40">
+        <span>↻</span>
+        <span class="mono-font tracking-wide">GIRAR</span>
+      </button>
+
+      <button id="btnBomb" type="button" title="Bomba 3x3 (B)"
+        class="arcade-btn py-2 px-2 rounded-xl bg-gradient-to-b from-rose-500 to-rose-600 text-white font-bold text-xs flex items-center justify-center gap-1 border border-rose-300/40">
+        <span>💣</span>
+        <span class="mono-font tracking-wide">BOMBA</span>
+        <span id="bombCount" class="px-1.5 py-0.5 rounded bg-black/35 mono-font text-[11px] text-amber-300">2</span>
+      </button>
+
+      <button id="btnSwap" type="button" title="Trocar peças (C)"
+        class="arcade-btn py-2 px-2 rounded-xl bg-gradient-to-b from-cyan-400 to-indigo-600 text-white font-bold text-xs flex items-center justify-center gap-1 border border-cyan-300/40">
+        <span>🔄</span>
+        <span class="mono-font tracking-wide">TROCA</span>
+        <span id="swapCount" class="px-1.5 py-0.5 rounded bg-black/35 mono-font text-[11px] text-amber-300">3</span>
+      </button>
+    </div>
+
+    <!-- Tactile D-Pad (Shown only in Falling 10x20 mode) -->
+    <div id="fallingControls" class="hidden flex items-center justify-between gap-2 px-1 pt-0.5">
+      <div class="grid grid-cols-3 grid-rows-2 gap-1.5 w-[148px]">
+        <button id="btnLeft" type="button" aria-label="Esquerda"
+          class="arcade-btn col-start-1 row-start-1 h-11 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-extrabold text-base flex items-center justify-center">◀</button>
+        <button id="btnDown" type="button" aria-label="Descer"
+          class="arcade-btn col-start-2 row-start-2 h-11 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-extrabold text-base flex items-center justify-center">▼</button>
+        <button id="btnRight" type="button" aria-label="Direita"
+          class="arcade-btn col-start-3 row-start-1 h-11 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-extrabold text-base flex items-center justify-center">▶</button>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <div class="flex flex-col items-center gap-0.5">
+          <button id="btnDrop" type="button" aria-label="Queda rápida"
+            class="arcade-btn w-12 h-12 rounded-full bg-gradient-to-b from-cyan-300 to-cyan-500 text-slate-950 font-extrabold text-xs flex items-center justify-center">⬇⬇</button>
+          <span class="text-[8px] font-bold uppercase text-slate-400">Queda</span>
+        </div>
+        <div class="flex flex-col items-center gap-0.5">
+          <button id="btnRotateFall" type="button" aria-label="Girar peça"
+            class="arcade-btn w-14 h-14 rounded-full bg-gradient-to-b from-fuchsia-400 to-purple-600 text-white pixel-font text-[8px] flex items-center justify-center">GIRAR</button>
+          <span class="text-[8px] font-bold uppercase text-slate-400">Ação</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Utility Strip -->
+    <div class="flex items-center justify-between px-2 pt-0.5">
+      <div id="statusBadge" class="pixel-font text-[7px] px-2 py-1 rounded bg-white/10 border border-white/15 text-slate-200">
+        JOGANDO
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="flex flex-col items-center gap-0.5">
+          <button id="pauseBtn" type="button" aria-label="Pausar"
+            class="util-btn w-9 h-3.5 rounded-full bg-cyan-400 hover:bg-cyan-300"></button>
+          <span class="text-[8px] font-bold uppercase text-slate-400">Pausa</span>
+        </div>
+        <div class="flex flex-col items-center gap-0.5">
+          <button id="soundBtn" type="button" aria-label="Som"
+            class="util-btn w-9 h-3.5 rounded-full bg-emerald-400 hover:bg-emerald-300"></button>
+          <span id="soundLabel" class="text-[8px] font-bold uppercase text-slate-400">Som</span>
+        </div>
+        <div class="flex flex-col items-center gap-0.5">
+          <button id="resetBtn" type="button" aria-label="Reiniciar"
+            class="util-btn w-9 h-3.5 rounded-full bg-amber-400 hover:bg-amber-300"></button>
+          <span class="text-[8px] font-bold uppercase text-slate-400">Reset</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p id="hintText" class="text-[11px] text-slate-400 text-center mt-2 px-2">
+    Arraste os blocos para completar linhas ou colunas • Clique em "⚙ Modelos" para mudar o tabuleiro, tema e regras!
+  </p>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'block_puzzle_studio_best_v2';
+
+      // Palettes
+      const NEON_COLORS = [
+        { main: '#06b6d4', light: '#67e8f9', dark: '#0e7490', glow: 'rgba(34,211,238,0.7)' },
+        { main: '#d946ef', light: '#f5d0fe', dark: '#86198f', glow: 'rgba(217,70,239,0.7)' },
+        { main: '#22c55e', light: '#86efac', dark: '#15803d', glow: 'rgba(34,197,94,0.7)' },
+        { main: '#f59e0b', light: '#fde047', dark: '#b45309', glow: 'rgba(250,204,21,0.7)' },
+        { main: '#f43f5e', light: '#fda4af', dark: '#9f1239', glow: 'rgba(244,63,94,0.7)' },
+        { main: '#3b82f6', light: '#93c5fd', dark: '#1d4ed8', glow: 'rgba(59,130,246,0.7)' },
+        { main: '#f97316', light: '#fdba74', dark: '#c2410c', glow: 'rgba(249,115,22,0.7)' }
+      ];
+      const WOOD_COLOR = { main: '#d97706', light: '#fcd34d', dark: '#92400e', glow: 'rgba(245,158,11,0.4)' };
+      const GARBAGE_COLOR = { main: '#64748b', light: '#94a3b8', dark: '#334155', glow: 'rgba(148,163,184,0.35)' };
+      const BOMB_COLOR = { main: '#ef4444', light: '#fef08a', dark: '#991b1b', glow: 'rgba(239,68,68,0.85)' };
+
+      // Block Puzzle polyominoes (balanced for 8x8, 9x9, 10x10)
+      const BP_EASY = [
+        [[1]], [[1, 1]], [[1], [1]], [[1, 1, 1]], [[1], [1], [1]],
+        [[1, 1], [1, 1]], [[1, 0], [1, 1]], [[0, 1], [1, 1]], [[1, 1], [1, 0]], [[1, 1], [0, 1]],
+        [[1, 1, 1], [0, 1, 0]], [[0, 1, 0], [1, 1, 1]], [[1, 0], [1, 1], [1, 0]], [[0, 1], [1, 1], [0, 1]]
+      ];
+      const BP_HARD = [
+        [[1, 1, 1, 1]], [[1], [1], [1], [1]],
+        [[1, 1, 1], [1, 1, 1]], [[1, 1], [1, 1], [1, 1]],
+        [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
+        [[1, 0, 0], [1, 0, 0], [1, 1, 1]], [[0, 0, 1], [0, 0, 1], [1, 1, 1]],
+        [[1, 1, 1], [1, 0, 0], [1, 0, 0]], [[1, 1, 1], [0, 0, 1], [0, 0, 1]],
+        [[1, 1, 0], [0, 1, 1]], [[0, 1, 1], [1, 1, 0]],
+        [[1, 0], [1, 1], [0, 1]], [[0, 1], [1, 1], [1, 0]]
+      ];
+
+      // Tetrominoes for Falling 10x20
+      const TETROMINOES = [
+        { name: 'I', matrix: [[1, 1, 1, 1]], ci: 0 },
+        { name: 'O', matrix: [[1, 1], [1, 1]], ci: 3 },
+        { name: 'T', matrix: [[0, 1, 0], [1, 1, 1]], ci: 1 },
+        { name: 'S', matrix: [[0, 1, 1], [1, 1, 0]], ci: 2 },
+        { name: 'Z', matrix: [[1, 1, 0], [0, 1, 1]], ci: 4 },
+        { name: 'J', matrix: [[1, 0, 0], [1, 1, 1]], ci: 5 },
+        { name: 'L', matrix: [[0, 0, 1], [1, 1, 1]], ci: 6 }
+      ];
+
+      // DOM elements
+      const puzzleArea = document.getElementById('puzzleArea');
+      const fallArea = document.getElementById('fallingArea');
+      const fallingControls = document.getElementById('fallingControls');
+      const puzzleCanvas = document.getElementById('puzzleBoardCanvas');
+      const puzzleCtx = puzzleCanvas.getContext('2d');
+      const trayCanvas = document.getElementById('trayCanvas');
+      const trayCtx = trayCanvas.getContext('2d');
+      const fallCanvas = document.getElementById('fallBoardCanvas');
+      const fallCtx = fallCanvas.getContext('2d');
+      const nextCanvas = document.getElementById('nextCanvas');
+      const nextCtx = nextCanvas.getContext('2d');
+
+      const scoreEl = document.getElementById('scoreEl');
+      const bestEl = document.getElementById('bestEl');
+      const levelEl = document.getElementById('levelEl');
+      const meterLabel = document.getElementById('meterLabel');
+      const meterVal = document.getElementById('meterVal');
+      const fallLinesEl = document.getElementById('fallLinesEl');
+      const fallStatusText = document.getElementById('fallStatusText');
+      const statusBadge = document.getElementById('statusBadge');
+      const modeHeaderTag = document.getElementById('modeHeaderTag');
+      const hintText = document.getElementById('hintText');
+
+      const screenOverlay = document.getElementById('screenOverlay');
+      const statusOverlayContent = document.getElementById('statusOverlayContent');
+      const studioOverlayContent = document.getElementById('studioOverlayContent');
+      const overlayTitle = document.getElementById('overlayTitle');
+      const overlaySub = document.getElementById('overlaySub');
+      const overlayPrimaryBtn = document.getElementById('overlayPrimaryBtn');
+      const overlayStudioBtn = document.getElementById('overlayStudioBtn');
+      const openStudioBtn = document.getElementById('openStudioBtn');
+      const closeStudioBtn = document.getElementById('closeStudioBtn');
+      const applyStudioBtn = document.getElementById('applyStudioBtn');
+
+      const mechChoices = Array.from(document.querySelectorAll('.mech-choice'));
+      const themeChoices = Array.from(document.querySelectorAll('.theme-choice'));
+      const modeChoices = Array.from(document.querySelectorAll('.mode-choice'));
+      const speedSlider = document.getElementById('speedSlider');
+      const speedSliderVal = document.getElementById('speedSliderVal');
+      const optPowers = document.getElementById('optPowers');
+      const optRotate = document.getElementById('optRotate');
+      const optGhost = document.getElementById('optGhost');
+
+      const powerBar = document.getElementById('powerBar');
+      const btnRotateFit = document.getElementById('btnRotateFit');
+      const btnBomb = document.getElementById('btnBomb');
+      const btnSwap = document.getElementById('btnSwap');
+      const bombCountEl = document.getElementById('bombCount');
+      const swapCountEl = document.getElementById('swapCount');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const soundBtn = document.getElementById('soundBtn');
+      const soundLabel = document.getElementById('soundLabel');
+      const resetBtn = document.getElementById('resetBtn');
+
+      // Drag overlay canvas
+      const dragCanvas = document.createElement('canvas');
+      dragCanvas.style.position = 'fixed';
+      dragCanvas.style.inset = '0';
+      dragCanvas.style.width = '100vw';
+      dragCanvas.style.height = '100vh';
+      dragCanvas.style.pointerEvents = 'none';
+      dragCanvas.style.zIndex = '50';
+      document.body.appendChild(dragCanvas);
+      const dragCtx = dragCanvas.getContext('2d');
+
+      // Audio Synthesizer
+      let audioCtx = null;
+      let soundOn = true;
+
+      function ensureAudio() {
+        if (!soundOn) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function tone(freq, dur, vol = 0.04, delay = 0, type = 'square') {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      }
+
+      const sfxPickup = () => tone(420, 0.04, 0.025, 0, 'triangle');
+      const sfxMove = () => tone(330, 0.03, 0.022);
+      const sfxRotate = () => tone(550, 0.045, 0.028);
+      const sfxPlace = () => { tone(230, 0.05, 0.035); tone(330, 0.04, 0.025, 0.02, 'triangle'); };
+      const sfxSwap = () => { tone(440, 0.05, 0.03, 0, 'triangle'); tone(660, 0.07, 0.03, 0.045, 'triangle'); };
+      const sfxBombArm = () => { tone(620, 0.06, 0.035, 0, 'sawtooth'); tone(880, 0.08, 0.035, 0.06, 'sawtooth'); };
+      const sfxExplode = () => {
+        tone(140, 0.14, 0.07, 0, 'sawtooth');
+        tone(95, 0.22, 0.06, 0.06, 'square');
+        tone(65, 0.26, 0.05, 0.12, 'sawtooth');
+      };
+      const sfxRise = () => tone(190, 0.1, 0.04, 0, 'triangle');
+      const sfxClear = (c) => {
+        const notes = [523, 659, 784, 1046];
+        for (let i = 0; i < Math.min(c + 1, 4); i++) tone(notes[i], 0.09, 0.045, i * 0.055);
+      };
+      const sfxGameOver = () => {
+        tone(392, 0.12, 0.05, 0);
+        tone(330, 0.12, 0.05, 0.13);
+        tone(262, 0.12, 0.05, 0.26);
+        tone(196, 0.28, 0.05, 0.39);
+      };
+
+      // Active Config — defaults to classic Block Puzzle 8x8 + Neon Pixel!
+      let config = {
+        mechanic: 'bp-8',       // 'bp-8' | 'bp-9' | 'bp-10' | 'falling'
+        theme: 'neon-pixel',    // 'neon-pixel' | 'wood-puzzle' | 'pixel-art' | 'lcd-2000' | 'modern-dark'
+        mode: 'classic',        // 'classic' | 'rising' | 'timed'
+        startLevel: 1,
+        enablePowers: true,
+        enableRotate: true,
+        showGhost: true
+      };
+      let draftConfig = { ...config };
+
+      function isPuzzleMechanic() {
+        return config.mechanic !== 'falling';
+      }
+      function getPuzzleGridSize() {
+        if (config.mechanic === 'bp-8') return 8;
+        if (config.mechanic === 'bp-9') return 9;
+        return 10;
+      }
+
+      // Shared Game State
+      let score = 0;
+      let bestScore = 0;
+      let linesCleared = 0;
+      let level = 1;
+      let streak = 0;
+      let bombs = 2;
+      let swaps = 3;
+      let linesTowardBomb = 0;
+      let linesTowardSwap = 0;
+      let isPaused = false;
+      let isStudioOpen = false;
+      let isGameOver = false;
+      let timeLeftMs = 120000;
+      let riseCounterMs = 0;
+      let lastTime = 0;
+      let animId = null;
+      let pulseTick = 0;
+
+      // Puzzle state
+      let gridSize = 8;
+      let fitGrid = [];
+      let tray = [null, null, null];
+      let selectedSlot = -1;
+      let dragging = null;
+      let hoverCell = null;
+      let bombArmed = false;
+      let fitMetrics = { size: 300, cell: 37.5, dpr: 1 };
+      let trayMetrics = { width: 300, height: 94, dpr: 1 };
+      let clearingCells = [];
+
+      // Falling (10x20) state
+      const FALL_COLS = 10;
+      const FALL_ROWS = 20;
+      let fallBoard = [];
+      let currentFall = null;
+      let nextFall = null;
+      let dropCounter = 0;
+      let flashingRows = [];
+      let flashTicks = 0;
+
+      // FX
+      let particles = [];
+      let floatingTexts = [];
+
+      function loadBest() {
+        try { bestScore = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0; }
+        catch (e) { bestScore = 0; }
+      }
+      function saveBest() {
+        try { localStorage.setItem(STORAGE_KEY, String(bestScore)); } catch (e) {}
+      }
+
+      function rotateMatrix(m) {
+        const rows = m.length, cols = m[0].length;
+        const out = Array.from({ length: cols }, () => Array(rows).fill(0));
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) out[c][rows - 1 - r] = m[r][c];
+        return out;
+      }
+
+      // ================== THEME-AWARE BLOCK DRAWING ==================
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawCellBackground(ctx, x, y, size, r, c, isBlockudoku = false) {
+        const t = config.theme;
+        const boxAlt = isBlockudoku && ((Math.floor(r / 3) + Math.floor(c / 3)) % 2 === 1);
+
+        if (t === 'lcd-2000') {
+          const pad = Math.max(1, size * 0.08);
+          const bx = x + pad, by = y + pad, bs = size - pad * 2;
+          const color = boxAlt ? 'rgba(24, 34, 18, 0.16)' : 'rgba(24, 34, 18, 0.09)';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = Math.max(1, bs * 0.11);
+          ctx.strokeRect(bx + 0.5, by + 0.5, bs - 1, bs - 1);
+          const ip = bs * 0.26;
+          ctx.fillStyle = color;
+          ctx.fillRect(bx + ip, by + ip, bs - ip * 2, bs - ip * 2);
+        } else if (t === 'wood-puzzle') {
+          const pad = Math.max(1.5, size * 0.05);
+          const bs = size - pad * 2;
+          drawRoundedRect(ctx, x + pad, y + pad, bs, bs, Math.max(3, bs * 0.18));
+          ctx.fillStyle = boxAlt ? '#4b2812' : '#3d200e';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.12)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        } else if (t === 'modern-dark') {
+          const pad = Math.max(1.5, size * 0.06);
+          const bs = size - pad * 2;
+          drawRoundedRect(ctx, x + pad, y + pad, bs, bs, Math.max(3, bs * 0.22));
+          ctx.fillStyle = boxAlt ? 'rgba(51, 65, 85, 0.72)' : ((r + c) % 2 === 0 ? 'rgba(30, 41, 59, 0.78)' : 'rgba(30, 41, 59, 0.56)');
+          ctx.fill();
+        } else if (t === 'pixel-art') {
+          ctx.fillStyle = boxAlt ? '#24294d' : ((r + c) % 2 === 0 ? '#1b1f3a' : '#161930');
+          ctx.fillRect(x, y, size, size);
+          ctx.strokeStyle = 'rgba(129, 140, 248, 0.13)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
+        } else {
+          // neon-pixel
+          ctx.fillStyle = boxAlt ? '#151a36' : ((r + c) % 2 === 0 ? '#0d1024' : '#0a0d1d');
+          ctx.fillRect(x, y, size, size);
+          ctx.strokeStyle = 'rgba(99, 102, 241, 0.11)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
+        }
+      }
+
+      function drawThemedBlock(ctx, x, y, size, color, alpha = 1, isBomb = false) {
+        const t = config.theme;
+        const c = t === 'wood-puzzle' && !isBomb && color !== GARBAGE_COLOR ? WOOD_COLOR : color;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        if (t === 'lcd-2000') {
+          const pad = Math.max(1, size * 0.08);
+          const bx = x + pad, by = y + pad, bs = size - pad * 2;
+          const ink = isBomb && Math.floor(pulseTick / 6) % 2 === 0 ? '#4d1f1f' : '#182212';
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = Math.max(1.2, bs * 0.12);
+          ctx.strokeRect(bx + 0.5, by + 0.5, bs - 1, bs - 1);
+          const ip = bs * 0.25;
+          ctx.fillStyle = ink;
+          ctx.fillRect(bx + ip, by + ip, bs - ip * 2, bs - ip * 2);
+        } else if (t === 'wood-puzzle' || t === 'modern-dark') {
+          const pad = Math.max(1.5, size * 0.06);
+          const bx = x + pad, by = y + pad, bs = size - pad * 2;
+          const rad = Math.max(3, bs * 0.2);
+          drawRoundedRect(ctx, bx, by, bs, bs, rad);
+          ctx.fillStyle = c.main;
+          ctx.fill();
+          // Warm highlight
+          drawRoundedRect(ctx, bx + 1.5, by + 1.5, bs - 3, bs * 0.42, Math.max(2, rad - 1));
+          ctx.fillStyle = c.light;
+          ctx.globalAlpha = alpha * (t === 'wood-puzzle' ? 0.42 : 0.35);
+          ctx.fill();
+          // Subtle wood grain line
+          if (t === 'wood-puzzle') {
+            ctx.globalAlpha = alpha * 0.22;
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(bx + 3, by + bs * 0.65);
+            ctx.lineTo(bx + bs - 3, by + bs * 0.65);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = alpha * 0.92;
+          drawRoundedRect(ctx, bx, by, bs, bs, rad);
+          ctx.strokeStyle = c.dark;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        } else {
+          // neon-pixel OR pixel-art
+          const px = Math.floor(x) + 1;
+          const py = Math.floor(y) + 1;
+          const ps = Math.max(4, Math.floor(size) - 2);
+          const unit = Math.max(2, Math.floor(ps / 5));
+
+          if (t === 'neon-pixel' && alpha > 0.7) {
+            ctx.shadowColor = c.glow;
+            ctx.shadowBlur = 7;
+          }
+          ctx.fillStyle = c.main;
+          ctx.fillRect(px, py, ps, ps);
+          ctx.shadowBlur = 0;
+
+          ctx.fillStyle = c.light;
+          ctx.fillRect(px, py, ps, unit);
+          ctx.fillRect(px, py, unit, ps);
+
+          ctx.fillStyle = c.dark;
+          ctx.fillRect(px, py + ps - unit, ps, unit);
+          ctx.fillRect(px + ps - unit, py, unit, ps);
+
+          if (isBomb) {
+            ctx.fillStyle = Math.floor(pulseTick / 6) % 2 === 0 ? '#fef08a' : '#ffffff';
+            ctx.fillRect(px + unit * 1.5, py + unit * 1.5, ps - unit * 3, ps - unit * 3);
+          } else {
+            ctx.fillStyle = 'rgba(255,255,255,0.28)';
+            ctx.fillRect(px + unit, py + unit, unit, unit);
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawGhostCell(ctx, x, y, size, color, valid = true) {
+        ctx.save();
+        if (!valid) {
+          ctx.fillStyle = 'rgba(244, 63, 94, 0.4)';
+          ctx.fillRect(x + 2, y + 2, size - 4, size - 4);
+          ctx.restore();
+          return;
+        }
+        if (config.theme === 'lcd-2000') {
+          ctx.strokeStyle = 'rgba(24, 34, 18, 0.55)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([3, 2]);
+          ctx.strokeRect(x + 2, y + 2, size - 4, size - 4);
+        } else {
+          drawThemedBlock(ctx, x, y, size, color, 0.36);
+          ctx.strokeStyle = config.theme === 'wood-puzzle' ? '#fde68a' : color.light;
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([3, 2]);
+          ctx.strokeRect(x + 2, y + 2, size - 4, size - 4);
+        }
+        ctx.restore();
+      }
+
+      function spawnParticles(row, col, color, count = 5) {
+        if (config.theme === 'lcd-2000') return;
+        const c = config.theme === 'wood-puzzle' ? WOOD_COLOR : color;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 0.08 + Math.random() * 0.22;
+          particles.push({
+            x: col + 0.5, y: row + 0.5,
+            vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 0.05,
+            size: 0.22 + Math.random() * 0.2,
+            color: i % 2 === 0 ? c.light : c.main,
+            life: 1
+          });
+        }
+      }
+
+      function addFloatingText(text, col, row, color = '#fde047') {
+        floatingTexts.push({ text, col, row, color, alpha: 1, vy: -0.04 });
+      }
+
+      // ================== BLOCK PUZZLE ENGINE (8x8 / 9x9 / 10x10) ==================
+      function randomFitPiece() {
+        const hardChance = Math.min(0.68, 0.28 + (level - 1) * 0.045);
+        const pool = Math.random() < hardChance ? BP_HARD : BP_EASY;
+        const shape = pool[Math.floor(Math.random() * pool.length)].map(r => [...r]);
+        const color = NEON_COLORS[Math.floor(Math.random() * NEON_COLORS.length)];
+        let cells = 0;
+        for (const r of shape) for (const v of r) if (v) cells++;
+        return { shape, color, cells };
+      }
+
+      function refillTray() {
+        tray = [randomFitPiece(), randomFitPiece(), randomFitPiece()];
+      }
+
+      function canPlaceFit(piece, startRow, startCol) {
+        if (!piece) return false;
+        const rows = piece.shape.length, cols = piece.shape[0].length;
+        if (startRow < 0 || startCol < 0 || startRow + rows > gridSize || startCol + cols > gridSize) return false;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (piece.shape[r][c] && fitGrid[startRow + r][startCol + c] !== null) return false;
+          }
+        }
+        return true;
+      }
+
+      function canFitPieceAnyRotation(piece) {
+        if (!piece) return false;
+        let shape = piece.shape;
+        const maxRot = config.enableRotate ? 4 : 1;
+        for (let rot = 0; rot < maxRot; rot++) {
+          for (let r = 0; r < gridSize; r++) {
+            for (let c = 0; c < gridSize; c++) {
+              if (canPlaceFit({ shape }, r, c)) return true;
+            }
+          }
+          shape = rotateMatrix(shape);
+        }
+        return false;
+      }
+
+      function checkFitNoMoves() {
+        if (isGameOver) return;
+        const anyFits = tray.some(p => canFitPieceAnyRotation(p));
+        if (anyFits) {
+          if (!bombArmed) setStatus('JOGANDO');
+          return;
+        }
+        if (config.enablePowers && (bombs > 0 || swaps > 0)) {
+          setStatus('USE PODER!');
+        } else {
+          triggerGameOver('SEM ESPAÇO!', `Pontos finais: ${score}`);
+        }
+      }
+
+      function getClearsAfterPlacement(pieceCellsSet) {
+        const fullRows = [], fullCols = [], fullBoxes = [];
+        for (let r = 0; r < gridSize; r++) {
+          let full = true;
+          for (let c = 0; c < gridSize; c++) {
+            if (fitGrid[r][c] === null && !pieceCellsSet.has(`${r},${c}`)) { full = false; break; }
+          }
+          if (full) fullRows.push(r);
+        }
+        for (let c = 0; c < gridSize; c++) {
+          let full = true;
+          for (let r = 0; r < gridSize; r++) {
+            if (fitGrid[r][c] === null && !pieceCellsSet.has(`${r},${c}`)) { full = false; break; }
+          }
+          if (full) fullCols.push(c);
+        }
+        if (config.mechanic === 'bp-9') {
+          for (let br = 0; br < 3; br++) {
+            for (let bc = 0; bc < 3; bc++) {
+              let full = true;
+              for (let r = br * 3; r < br * 3 + 3; r++) {
+                for (let c = bc * 3; c < bc * 3 + 3; c++) {
+                  if (fitGrid[r][c] === null && !pieceCellsSet.has(`${r},${c}`)) { full = false; break; }
+                }
+                if (!full) break;
+              }
+              if (full) fullBoxes.push({ br, bc });
+            }
+          }
+        }
+        return { fullRows, fullCols, fullBoxes };
+      }
+
+      function placeFitPiece(slot, startRow, startCol) {
+        const piece = tray[slot];
+        if (!canPlaceFit(piece, startRow, startCol)) return false;
+
+        for (let r = 0; r < piece.shape.length; r++) {
+          for (let c = 0; c < piece.shape[0].length; c++) {
+            if (piece.shape[r][c]) fitGrid[startRow + r][startCol + c] = piece.color;
+          }
+        }
+
+        tray[slot] = null;
+        selectedSlot = -1;
+        hoverCell = null;
+
+        let gained = piece.cells * 10;
+        const { fullRows, fullCols, fullBoxes } = getClearsAfterPlacement(new Set());
+        const total = fullRows.length + fullCols.length + fullBoxes.length;
+
+        if (total > 0) {
+          streak++;
+          linesCleared += total;
+          level = Math.min(10, Math.max(config.startLevel, config.startLevel + Math.floor(linesCleared / 6)));
+
+          const set = new Set();
+          fullRows.forEach(r => { for (let c = 0; c < gridSize; c++) set.add(`${r},${c}`); });
+          fullCols.forEach(c => { for (let r = 0; r < gridSize; r++) set.add(`${r},${c}`); });
+          fullBoxes.forEach(({ br, bc }) => {
+            for (let r = br * 3; r < br * 3 + 3; r++) {
+              for (let c = bc * 3; c < bc * 3 + 3; c++) set.add(`${r},${c}`);
+            }
+          });
+
+          set.forEach(key => {
+            const [r, c] = key.split(',').map(Number);
+            if (fitGrid[r][c]) {
+              clearingCells.push({ r, c, color: fitGrid[r][c], progress: 0 });
+              spawnParticles(r, c, fitGrid[r][c], 4);
+            }
+            fitGrid[r][c] = null;
+          });
+
+          const mult = total > 1 ? total : 1;
+          const streakBonus = streak > 1 ? (streak - 1) * 35 : 0;
+          const lvlMult = 1 + (level - 1) * 0.15;
+          gained += Math.round((total * 100 * mult + streakBonus) * lvlMult);
+          rechargePowers(total);
+
+          const label = total > 1 ? `COMBO x${total}! +${gained}` : (streak > 1 ? `STREAK x${streak}! +${gained}` : `+${gained}`);
+          addFloatingText(label, startCol + piece.shape[0].length / 2, startRow + piece.shape.length / 2);
+          sfxClear(total);
+        } else {
+          streak = 0;
+          sfxPlace();
+        }
+
+        score += gained;
+        if (tray.every(p => p === null)) refillTray();
+        updateHUD();
+        checkFitNoMoves();
+        return true;
+      }
+
+      function detonateFitBomb(cr, cc) {
+        let destroyed = 0;
+        for (let r = cr - 1; r <= cr + 1; r++) {
+          for (let c = cc - 1; c <= cc + 1; c++) {
+            if (r >= 0 && r < gridSize && c >= 0 && c < gridSize) {
+              if (fitGrid[r][c]) {
+                spawnParticles(r, c, fitGrid[r][c], 5);
+                fitGrid[r][c] = null;
+                destroyed++;
+              } else {
+                spawnParticles(r, c, BOMB_COLOR, 2);
+              }
+            }
+          }
+        }
+        bombs--;
+        bombArmed = false;
+        hoverCell = null;
+        const pts = 50 + destroyed * 25;
+        score += pts;
+        addFloatingText(`BOOM! +${pts}`, cc + 0.5, cr + 0.5, '#fb7185');
+        sfxExplode();
+        updateHUD();
+        checkFitNoMoves();
+      }
+
+      function pushFitRisingRow() {
+        if (fitGrid[0].some(c => c !== null)) {
+          triggerGameOver('SEM ESPAÇO!', `Os blocos chegaram ao topo! Pontos: ${score}`);
+          return;
+        }
+        fitGrid.shift();
+        const holes = new Set();
+        while (holes.size < 2) holes.add(Math.floor(Math.random() * gridSize));
+        fitGrid.push(Array.from({ length: gridSize }, (_, c) => (holes.has(c) ? null : GARBAGE_COLOR)));
+        sfxRise();
+        checkFitNoMoves();
+      }
+
+      function renderPuzzle() {
+        const { size, cell, dpr } = fitMetrics;
+        const isBlockudoku = config.mechanic === 'bp-9';
+        puzzleCtx.save();
+        puzzleCtx.scale(dpr, dpr);
+        puzzleCtx.clearRect(0, 0, size, size);
+
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            drawCellBackground(puzzleCtx, c * cell, r * cell, cell, r, c, isBlockudoku);
+            if (fitGrid[r][c]) drawThemedBlock(puzzleCtx, c * cell, r * cell, cell, fitGrid[r][c], 1);
+          }
+        }
+
+        // Crisp 3x3 subgrid lines for Blockudoku 9x9
+        if (isBlockudoku) {
+          puzzleCtx.save();
+          puzzleCtx.strokeStyle = config.theme === 'lcd-2000' ? 'rgba(24,34,18,0.45)' : 'rgba(255,255,255,0.22)';
+          puzzleCtx.lineWidth = 2;
+          for (let i = 3; i < 9; i += 3) {
+            puzzleCtx.beginPath();
+            puzzleCtx.moveTo(i * cell, 0); puzzleCtx.lineTo(i * cell, size);
+            puzzleCtx.moveTo(0, i * cell); puzzleCtx.lineTo(size, i * cell);
+            puzzleCtx.stroke();
+          }
+          puzzleCtx.restore();
+        }
+
+        for (let i = clearingCells.length - 1; i >= 0; i--) {
+          const it = clearingCells[i];
+          it.progress += 0.09;
+          if (it.progress >= 1) clearingCells.splice(i, 1);
+          else {
+            const sc = 1 - it.progress * 0.45;
+            const off = (cell * (1 - sc)) / 2;
+            drawThemedBlock(puzzleCtx, it.c * cell + off, it.r * cell + off, cell * sc, it.color, 1 - it.progress);
+          }
+        }
+
+        if (bombArmed && hoverCell && !isGameOver) {
+          const blink = Math.floor(pulseTick / 6) % 2 === 0;
+          for (let r = hoverCell.row - 1; r <= hoverCell.row + 1; r++) {
+            for (let c = hoverCell.col - 1; c <= hoverCell.col + 1; c++) {
+              if (r >= 0 && r < gridSize && c >= 0 && c < gridSize) {
+                puzzleCtx.fillStyle = blink ? 'rgba(244, 63, 94, 0.42)' : 'rgba(250, 204, 21, 0.35)';
+                puzzleCtx.fillRect(c * cell + 1, r * cell + 1, cell - 2, cell - 2);
+              }
+            }
+          }
+        }
+
+        const activeSlot = dragging ? dragging.slot : selectedSlot;
+        const activePiece = !bombArmed && activeSlot >= 0 ? tray[activeSlot] : null;
+        if (config.showGhost && activePiece && hoverCell && !isGameOver) {
+          const valid = canPlaceFit(activePiece, hoverCell.row, hoverCell.col);
+          if (valid) {
+            const pieceCells = new Set();
+            for (let r = 0; r < activePiece.shape.length; r++) {
+              for (let c = 0; c < activePiece.shape[0].length; c++) {
+                if (activePiece.shape[r][c]) pieceCells.add(`${hoverCell.row + r},${hoverCell.col + c}`);
+              }
+            }
+            const { fullRows, fullCols, fullBoxes } = getClearsAfterPlacement(pieceCells);
+            puzzleCtx.fillStyle = config.theme === 'lcd-2000' ? 'rgba(24,34,18,0.18)' : 'rgba(253,224,71,0.18)';
+            fullRows.forEach(r => puzzleCtx.fillRect(0, r * cell, size, cell));
+            fullCols.forEach(c => puzzleCtx.fillRect(c * cell, 0, cell, size));
+            fullBoxes.forEach(({ br, bc }) => puzzleCtx.fillRect(bc * 3 * cell, br * 3 * cell, 3 * cell, 3 * cell));
+          }
+          for (let r = 0; r < activePiece.shape.length; r++) {
+            for (let c = 0; c < activePiece.shape[0].length; c++) {
+              if (!activePiece.shape[r][c]) continue;
+              const gr = hoverCell.row + r, gc = hoverCell.col + c;
+              if (gr >= 0 && gr < gridSize && gc >= 0 && gc < gridSize) {
+                drawGhostCell(puzzleCtx, gc * cell, gr * cell, cell, activePiece.color, valid);
+              }
+            }
+          }
+        }
+
+        renderFX(puzzleCtx, cell, size);
+        puzzleCtx.restore();
+
+        // Render Tray
+        const { width, height, dpr: tdpr } = trayMetrics;
+        trayCtx.save();
+        trayCtx.scale(tdpr, tdpr);
+        trayCtx.clearRect(0, 0, width, height);
+
+        const slotW = width / 3;
+        for (let i = 0; i < 3; i++) {
+          const piece = tray[i];
+          if (i > 0) {
+            trayCtx.strokeStyle = config.theme === 'lcd-2000' ? 'rgba(24,34,18,0.2)' : 'rgba(148,163,184,0.18)';
+            trayCtx.beginPath();
+            trayCtx.moveTo(i * slotW, 8);
+            trayCtx.lineTo(i * slotW, height - 8);
+            trayCtx.stroke();
+          }
+          if (selectedSlot === i && piece) {
+            trayCtx.fillStyle = config.theme === 'lcd-2000' ? 'rgba(24,34,18,0.12)' : 'rgba(217,70,239,0.15)';
+            trayCtx.fillRect(i * slotW + 4, 4, slotW - 8, height - 8);
+            trayCtx.strokeStyle = config.theme === 'lcd-2000' ? '#182212' : '#e879f9';
+            trayCtx.lineWidth = 1.5;
+            trayCtx.strokeRect(i * slotW + 4.5, 4.5, slotW - 9, height - 9);
+          }
+          if (!piece || (dragging && dragging.slot === i)) continue;
+          const rows = piece.shape.length, cols = piece.shape[0].length;
+          const maxCell = Math.min((slotW - 18) / 4, (height - 14) / 4, 20);
+          const sx = i * slotW + (slotW - cols * maxCell) / 2;
+          const sy = (height - rows * maxCell) / 2;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (piece.shape[r][c]) drawThemedBlock(trayCtx, sx + c * maxCell, sy + r * maxCell, maxCell, piece.color, 1);
+            }
+          }
+        }
+        trayCtx.restore();
+
+        // Drag overlay
+        const ddpr = window.devicePixelRatio || 1;
+        const ww = window.innerWidth, wh = window.innerHeight;
+        if (dragCanvas.width !== Math.floor(ww * ddpr) || dragCanvas.height !== Math.floor(wh * ddpr)) {
+          dragCanvas.width = Math.floor(ww * ddpr);
+          dragCanvas.height = Math.floor(wh * ddpr);
+        }
+        dragCtx.save();
+        dragCtx.scale(ddpr, ddpr);
+        dragCtx.clearRect(0, 0, ww, wh);
+        if (dragging && dragging.piece) {
+          const p = dragging.piece;
+          const offY = dragging.isTouch ? -cell * 1.4 : 0;
+          const sx = dragging.pointerX - (p.shape[0].length * cell) / 2;
+          const sy = dragging.pointerY + offY - (p.shape.length * cell) / 2;
+          for (let r = 0; r < p.shape.length; r++) {
+            for (let c = 0; c < p.shape[0].length; c++) {
+              if (p.shape[r][c]) drawThemedBlock(dragCtx, sx + c * cell, sy + r * cell, cell, p.color, 0.92);
+            }
+          }
+        }
+        dragCtx.restore();
+      }
+
+      // ================== FALLING (10x20) ENGINE ==================
+      function randomFallPiece(excludeName = null) {
+        const pool = excludeName ? TETROMINOES.filter(p => p.name !== excludeName) : TETROMINOES;
+        const t = pool[Math.floor(Math.random() * pool.length)];
+        return { name: t.name, matrix: t.matrix.map(r => [...r]), color: NEON_COLORS[t.ci], isBomb: false };
+      }
+
+      function spawnFallPiece() {
+        const p = nextFall || randomFallPiece();
+        nextFall = randomFallPiece();
+        currentFall = { ...p, x: Math.floor((FALL_COLS - p.matrix[0].length) / 2), y: 0 };
+        if (fallCollides(currentFall.matrix, currentFall.x, currentFall.y)) {
+          triggerGameOver('GAME OVER', `Pontos finais: ${score}`);
+        }
+        drawFallNext();
+      }
+
+      function fallCollides(matrix, ox, oy) {
+        for (let r = 0; r < matrix.length; r++) {
+          for (let c = 0; c < matrix[r].length; c++) {
+            if (!matrix[r][c]) continue;
+            const nx = ox + c, ny = oy + r;
+            if (nx < 0 || nx >= FALL_COLS || ny >= FALL_ROWS) return true;
+            if (ny >= 0 && fallBoard[ny][nx] !== null) return true;
+          }
+        }
+        return false;
+      }
+
+      function moveFall(dx) {
+        if (isPaused || isStudioOpen || isGameOver || flashingRows.length > 0 || !currentFall) return;
+        if (!fallCollides(currentFall.matrix, currentFall.x + dx, currentFall.y)) {
+          currentFall.x += dx;
+          sfxMove();
+        }
+      }
+
+      function rotateFall() {
+        if (isPaused || isStudioOpen || isGameOver || flashingRows.length > 0 || !currentFall || currentFall.isBomb) return;
+        const rot = rotateMatrix(currentFall.matrix);
+        for (const k of [0, -1, 1, -2, 2]) {
+          if (!fallCollides(rot, currentFall.x + k, currentFall.y)) {
+            currentFall.matrix = rot;
+            currentFall.x += k;
+            sfxRotate();
+            return;
+          }
+        }
+      }
+
+      function dropFallStep(manual = false) {
+        if (isPaused || isStudioOpen || isGameOver || flashingRows.length > 0 || !currentFall) return;
+        if (!fallCollides(currentFall.matrix, currentFall.x, currentFall.y + 1)) {
+          currentFall.y++;
+          if (manual) { score += 1; updateHUD(); }
+        } else {
+          lockFallPiece();
+        }
+        dropCounter = 0;
+      }
+
+      function hardDropFall() {
+        if (isPaused || isStudioOpen || isGameOver || flashingRows.length > 0 || !currentFall) return;
+        let d = 0;
+        while (!fallCollides(currentFall.matrix, currentFall.x, currentFall.y + 1)) { currentFall.y++; d++; }
+        score += d * 2;
+        updateHUD();
+        lockFallPiece();
+        dropCounter = 0;
+      }
+
+      function lockFallPiece() {
+        if (currentFall.isBomb) {
+          let destroyed = 0;
+          for (let r = currentFall.y - 1; r <= currentFall.y + 1; r++) {
+            for (let c = currentFall.x - 1; c <= currentFall.x + 1; c++) {
+              if (r >= 0 && r < FALL_ROWS && c >= 0 && c < FALL_COLS && fallBoard[r][c]) {
+                spawnParticles(r, c, fallBoard[r][c], 5);
+                fallBoard[r][c] = null;
+                destroyed++;
+              }
+            }
+          }
+          score += 50 + destroyed * 25;
+          sfxExplode();
+          updateHUD();
+          spawnFallPiece();
+          return;
+        }
+        const { matrix, x, y, color } = currentFall;
+        for (let r = 0; r < matrix.length; r++) {
+          for (let c = 0; c < matrix[r].length; c++) {
+            if (matrix[r][c] && y + r >= 0) fallBoard[y + r][x + c] = color;
+          }
+        }
+        const full = [];
+        for (let r = 0; r < FALL_ROWS; r++) if (fallBoard[r].every(cell => cell !== null)) full.push(r);
+        if (full.length > 0) {
+          flashingRows = full;
+          flashTicks = 0;
+          currentFall = null;
+          sfxClear(full.length);
+        } else {
+          sfxPlace();
+          spawnFallPiece();
+        }
+      }
+
+      function finalizeFallClear() {
+        const count = flashingRows.length;
+        for (const r of flashingRows) {
+          for (let c = 0; c < FALL_COLS; c++) if (fallBoard[r][c]) spawnParticles(r, c, fallBoard[r][c], 4);
+        }
+        const set = new Set(flashingRows);
+        const rem = fallBoard.filter((_, idx) => !set.has(idx));
+        while (rem.length < FALL_ROWS) rem.unshift(Array(FALL_COLS).fill(null));
+        fallBoard = rem;
+        flashingRows = [];
+        const pts = [0, 100, 300, 500, 800][count] || count * 250;
+        score += pts * level;
+        linesCleared += count;
+        level = Math.min(10, Math.max(config.startLevel, config.startLevel + Math.floor(linesCleared / 8)));
+        rechargePowers(count);
+        updateHUD();
+        spawnFallPiece();
+      }
+
+      function pushFallRisingRow() {
+        if (fallBoard[0].some(c => c !== null)) { triggerGameOver('SEM ESPAÇO!', `Pontos finais: ${score}`); return; }
+        fallBoard.shift();
+        const hole = Math.floor(Math.random() * FALL_COLS);
+        fallBoard.push(Array.from({ length: FALL_COLS }, (_, c) => (c === hole ? null : GARBAGE_COLOR)));
+        if (currentFall && fallCollides(currentFall.matrix, currentFall.x, currentFall.y)) {
+          if (currentFall.y > 0) currentFall.y--;
+          else { triggerGameOver('SEM ESPAÇO!', `Pontos finais: ${score}`); return; }
+        }
+        sfxRise();
+      }
+
+      function drawFallNext() {
+        const dpr = window.devicePixelRatio || 1;
+        const w = nextCanvas.width / dpr, h = nextCanvas.height / dpr;
+        const cell = w / 4;
+        nextCtx.save();
+        nextCtx.scale(dpr, dpr);
+        nextCtx.clearRect(0, 0, w, h);
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) drawCellBackground(nextCtx, c * cell, r * cell, cell, r, c);
+        if (nextFall) {
+          const rows = nextFall.matrix.length, cols = nextFall.matrix[0].length;
+          const ox = (4 - cols) / 2, oy = (4 - rows) / 2;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (nextFall.matrix[r][c]) drawThemedBlock(nextCtx, (ox + c) * cell, (oy + r) * cell, cell, nextFall.color, 1);
+            }
+          }
+        }
+        nextCtx.restore();
+      }
+
+      function renderFalling() {
+        const dpr = window.devicePixelRatio || 1;
+        const w = fallCanvas.width / dpr, h = fallCanvas.height / dpr;
+        const cell = w / FALL_COLS;
+        fallCtx.save();
+        fallCtx.scale(dpr, dpr);
+        fallCtx.clearRect(0, 0, w, h);
+
+        const flashHide = flashingRows.length > 0 && Math.floor(flashTicks / 3) % 2 === 1;
+        for (let r = 0; r < FALL_ROWS; r++) {
+          const isFlash = flashingRows.includes(r);
+          for (let c = 0; c < FALL_COLS; c++) {
+            drawCellBackground(fallCtx, c * cell, r * cell, cell, r, c);
+            if (fallBoard[r][c]) {
+              if (isFlash && flashHide) {
+                if (config.theme !== 'lcd-2000') {
+                  fallCtx.fillStyle = '#ffffff';
+                  fallCtx.fillRect(c * cell + 1, r * cell + 1, cell - 2, cell - 2);
+                }
+              } else {
+                drawThemedBlock(fallCtx, c * cell, r * cell, cell, fallBoard[r][c], 1);
+              }
+            }
+          }
+        }
+
+        if (config.showGhost && currentFall && !isGameOver) {
+          let gy = currentFall.y;
+          while (!fallCollides(currentFall.matrix, currentFall.x, gy + 1)) gy++;
+          if (gy > currentFall.y) {
+            for (let r = 0; r < currentFall.matrix.length; r++) {
+              for (let c = 0; c < currentFall.matrix[r].length; c++) {
+                if (currentFall.matrix[r][c] && gy + r >= 0) {
+                  drawGhostCell(fallCtx, (currentFall.x + c) * cell, (gy + r) * cell, cell, currentFall.color, true);
+                }
+              }
+            }
+          }
+        }
+
+        if (currentFall && !isGameOver) {
+          for (let r = 0; r < currentFall.matrix.length; r++) {
+            for (let c = 0; c < currentFall.matrix[r].length; c++) {
+              if (currentFall.matrix[r][c] && currentFall.y + r >= 0) {
+                drawThemedBlock(fallCtx, (currentFall.x + c) * cell, (currentFall.y + r) * cell, cell, currentFall.color, 1, currentFall.isBomb);
+              }
+            }
+          }
+        }
+
+        renderFX(fallCtx, cell, w);
+        fallCtx.restore();
+      }
+
+      function renderFX(ctx, cell, widthPx) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.012; p.life -= 0.04;
+          if (p.life <= 0) particles.splice(i, 1);
+          else {
+            ctx.save();
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color;
+            const s = Math.max(2, Math.floor(p.size * cell));
+            ctx.fillRect(Math.floor(p.x * cell), Math.floor(p.y * cell), s, s);
+            ctx.restore();
+          }
+        }
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.row += ft.vy;
+          ft.alpha -= 0.022;
+          if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+          else {
+            ctx.save();
+            ctx.globalAlpha = ft.alpha;
+            ctx.font = 'bold 13px "Share Tech Mono", monospace';
+            ctx.textAlign = 'center';
+            const tx = Math.min(Math.max(ft.col * cell, 65), widthPx - 65);
+            const ty = Math.max(ft.row * cell, 20);
+            ctx.fillStyle = config.theme === 'lcd-2000' ? '#182212' : ft.color;
+            ctx.fillText(ft.text, tx, ty);
+            ctx.restore();
+          }
+        }
+      }
+
+      // ================== SHARED ACTIONS ==================
+      function rechargePowers(cleared) {
+        if (!config.enablePowers) return;
+        linesTowardBomb += cleared;
+        linesTowardSwap += cleared;
+        if (linesTowardBomb >= 6) {
+          bombs = Math.min(5, bombs + Math.floor(linesTowardBomb / 6));
+          linesTowardBomb %= 6;
+        }
+        if (linesTowardSwap >= 4) {
+          swaps = Math.min(5, swaps + Math.floor(linesTowardSwap / 4));
+          linesTowardSwap %= 4;
+        }
+      }
+
+      function handleRotateAction() {
+        if (isPaused || isStudioOpen || isGameOver) return;
+        if (!isPuzzleMechanic()) { rotateFall(); return; }
+        if (!config.enableRotate) return;
+        bombArmed = false;
+        let slot = selectedSlot;
+        if (slot < 0 || !tray[slot]) slot = tray.findIndex(p => p !== null);
+        if (slot < 0 || !tray[slot]) return;
+        selectedSlot = slot;
+        tray[slot].shape = rotateMatrix(tray[slot].shape);
+        sfxRotate();
+        updateHUD();
+      }
+
+      function handleBombAction() {
+        if (!config.enablePowers || isPaused || isStudioOpen || isGameOver || bombs <= 0) return;
+        if (isPuzzleMechanic()) {
+          bombArmed = !bombArmed;
+          if (bombArmed) { selectedSlot = -1; dragging = null; setStatus('MIRAR BOMBA'); sfxBombArm(); }
+          else setStatus('JOGANDO');
+          updateHUD();
+        } else if (currentFall && !currentFall.isBomb) {
+          bombs--;
+          const cx = Math.min(FALL_COLS - 1, Math.max(0, currentFall.x + Math.floor(currentFall.matrix[0].length / 2)));
+          currentFall = { name: 'BOMB', matrix: [[1]], color: BOMB_COLOR, isBomb: true, x: cx, y: Math.max(0, currentFall.y) };
+          sfxBombArm();
+          updateHUD();
+        }
+      }
+
+      function handleSwapAction() {
+        if (!config.enablePowers || isPaused || isStudioOpen || isGameOver || swaps <= 0) return;
+        if (isPuzzleMechanic()) {
+          swaps--;
+          bombArmed = false;
+          selectedSlot = -1;
+          dragging = null;
+          refillTray();
+          sfxSwap();
+          updateHUD();
+          checkFitNoMoves();
+        } else if (currentFall) {
+          const fresh = randomFallPiece(currentFall.name);
+          const nx = Math.min(FALL_COLS - fresh.matrix[0].length, Math.max(0, currentFall.x));
+          const ny = Math.max(0, currentFall.y);
+          if (!fallCollides(fresh.matrix, nx, ny)) {
+            swaps--;
+            currentFall = { ...fresh, x: nx, y: ny };
+            sfxSwap();
+            updateHUD();
+          }
+        }
+      }
+
+      function setStatus(txt) {
+        statusBadge.textContent = txt;
+        fallStatusText.textContent = txt;
+      }
+
+      function getRiseIntervalMs() {
+        const base = isPuzzleMechanic() ? 16000 : 12500;
+        return Math.max(4200, base - (level - 1) * 1000);
+      }
+
+      function getFallDropMs() {
+        return Math.max(95, 720 - (level - 1) * 68);
+      }
+
+      function formatTime(ms) {
+        const s = Math.max(0, Math.ceil(ms / 1000));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function updateHUD() {
+        if (score > bestScore) { bestScore = score; saveBest(); }
+        scoreEl.textContent = String(score).padStart(5, '0');
+        bestEl.textContent = String(bestScore).padStart(5, '0');
+        levelEl.textContent = String(level).padStart(2, '0');
+        fallLinesEl.textContent = String(linesCleared).padStart(2, '0');
+
+        if (config.mode === 'timed') {
+          meterLabel.textContent = 'TEMPO';
+          meterVal.textContent = formatTime(timeLeftMs);
+        } else if (config.mode === 'rising') {
+          meterLabel.textContent = 'SUBIDA';
+          meterVal.textContent = `${Math.max(0, Math.ceil((getRiseIntervalMs() - riseCounterMs) / 1000))}s`;
+        } else {
+          meterLabel.textContent = 'LINHAS';
+          meterVal.textContent = String(linesCleared).padStart(2, '0');
+        }
+
+        bombCountEl.textContent = String(bombs);
+        swapCountEl.textContent = String(swaps);
+
+        const showRotateBtn = isPuzzleMechanic() && config.enableRotate;
+        btnRotateFit.classList.toggle('hidden', !showRotateBtn);
+        btnBomb.classList.toggle('hidden', !config.enablePowers);
+        btnSwap.classList.toggle('hidden', !config.enablePowers);
+
+        const visibleCount = (showRotateBtn ? 1 : 0) + (config.enablePowers ? 2 : 0);
+        powerBar.classList.toggle('hidden', visibleCount === 0);
+        powerBar.classList.remove('grid-cols-1', 'grid-cols-2', 'grid-cols-3');
+        if (visibleCount > 0) powerBar.classList.add(`grid-cols-${visibleCount}`);
+
+        btnBomb.disabled = bombs <= 0 || isGameOver || (!isPuzzleMechanic() && currentFall && currentFall.isBomb);
+        btnBomb.classList.toggle('armed', bombArmed);
+        btnSwap.disabled = swaps <= 0 || isGameOver;
+        btnRotateFit.disabled = isGameOver;
+      }
+
+      function triggerGameOver(title, sub) {
+        isGameOver = true;
+        bombArmed = false;
+        dragging = null;
+        selectedSlot = -1;
+        setStatus('FIM');
+        showStatusOverlay(title, sub, 'JOGAR DE NOVO');
+        sfxGameOver();
+        updateHUD();
+      }
+
+      function showStatusOverlay(title, sub, btnText) {
+        isStudioOpen = false;
+        studioOverlayContent.classList.add('hidden');
+        statusOverlayContent.classList.remove('hidden');
+        overlayTitle.textContent = title;
+        overlaySub.textContent = sub;
+        overlayPrimaryBtn.textContent = btnText;
+        screenOverlay.classList.remove('hidden');
+      }
+
+      function openStudioModal() {
+        draftConfig = { ...config };
+        isStudioOpen = true;
+        isPaused = true;
+        bombArmed = false;
+        setStatus('MODELOS');
+        statusOverlayContent.classList.add('hidden');
+        studioOverlayContent.classList.remove('hidden');
+        screenOverlay.classList.remove('hidden');
+        syncStudioUI();
+      }
+
+      function closeStudioModal() {
+        document.body.setAttribute('data-theme', config.theme);
+        isStudioOpen = false;
+        isPaused = false;
+        screenOverlay.classList.add('hidden');
+        setStatus('JOGANDO');
+        lastTime = performance.now();
+      }
+
+      function syncStudioUI() {
+        mechChoices.forEach(b => b.classList.toggle('active', b.dataset.mechanic === draftConfig.mechanic));
+        themeChoices.forEach(b => b.classList.toggle('active', b.dataset.themeChoice === draftConfig.theme));
+        modeChoices.forEach(b => b.classList.toggle('active', b.dataset.mode === draftConfig.mode));
+        speedSlider.value = String(draftConfig.startLevel);
+        speedSliderVal.textContent = `Nível ${draftConfig.startLevel}`;
+        optPowers.checked = draftConfig.enablePowers;
+        optRotate.checked = draftConfig.enableRotate;
+        optGhost.checked = draftConfig.showGhost;
+      }
+
+      function togglePause() {
+        if (isGameOver) { initGame(); return; }
+        if (isStudioOpen) { closeStudioModal(); return; }
+        isPaused = !isPaused;
+        if (isPaused) {
+          setStatus('PAUSA');
+          showStatusOverlay('PAUSA', 'Toque em CONTINUAR para voltar', 'CONTINUAR');
+        } else {
+          setStatus(bombArmed ? 'MIRAR BOMBA' : 'JOGANDO');
+          screenOverlay.classList.add('hidden');
+          lastTime = performance.now();
+        }
+      }
+
+      function applyLayoutAndTheme() {
+        document.body.setAttribute('data-theme', config.theme);
+        const isPuz = isPuzzleMechanic();
+        puzzleArea.classList.toggle('hidden', !isPuz);
+        fallArea.classList.toggle('hidden', isPuz);
+        fallingControls.classList.toggle('hidden', isPuz);
+
+        const mechLabel = { 'bp-8': '8×8', 'bp-9': '9×9 3×3', 'bp-10': '10×10', 'falling': '10×20' }[config.mechanic];
+        const modeLabel = { classic: 'CLÁSSICO', rising: 'SUBINDO', timed: '2 MIN' }[config.mode];
+        modeHeaderTag.textContent = `${mechLabel} • ${modeLabel}`;
+
+        hintText.textContent = isPuz
+          ? 'Arraste ou clique para encaixar • Teclas: R girar, B bomba, C trocar, P pausar • ⚙ Modelos para trocar tudo'
+          : 'Teclado: ◀ ▶ mover • ▲ girar • ▼ descer • Espaço queda • B bomba • C trocar • ⚙ Modelos para trocar tudo';
+      }
+
+      function initGame() {
+        applyLayoutAndTheme();
+        score = 0;
+        linesCleared = 0;
+        level = config.startLevel;
+        streak = 0;
+        bombs = 2;
+        swaps = 3;
+        linesTowardBomb = 0;
+        linesTowardSwap = 0;
+        bombArmed = false;
+        timeLeftMs = 120000;
+        riseCounterMs = 0;
+        isPaused = false;
+        isStudioOpen = false;
+        isGameOver = false;
+        particles = [];
+        floatingTexts = [];
+        clearingCells = [];
+        screenOverlay.classList.add('hidden');
+        setStatus('JOGANDO');
+
+        if (isPuzzleMechanic()) {
+          gridSize = getPuzzleGridSize();
+          fitGrid = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
+          selectedSlot = -1;
+          dragging = null;
+          hoverCell = null;
+          refillTray();
+        } else {
+          fallBoard = Array.from({ length: FALL_ROWS }, () => Array(FALL_COLS).fill(null));
+          flashingRows = [];
+          flashTicks = 0;
+          dropCounter = 0;
+          nextFall = randomFallPiece();
+          spawnFallPiece();
+        }
+
+        updateHUD();
+        resizeCanvases();
+        lastTime = performance.now();
+      }
+
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+        if (isPuzzleMechanic()) {
+          const bRect = puzzleCanvas.getBoundingClientRect();
+          const bSize = Math.max(100, Math.floor(Math.min(bRect.width, bRect.height)));
+          puzzleCanvas.width = Math.floor(bSize * dpr);
+          puzzleCanvas.height = Math.floor(bSize * dpr);
+          fitMetrics = { size: bSize, cell: bSize / gridSize, dpr };
+
+          const tRect = trayCanvas.getBoundingClientRect();
+          trayCanvas.width = Math.max(100, Math.floor(tRect.width * dpr));
+          trayCanvas.height = Math.max(60, Math.floor(tRect.height * dpr));
+          trayMetrics = { width: tRect.width, height: tRect.height, dpr };
+        } else {
+          const fRect = fallCanvas.getBoundingClientRect();
+          fallCanvas.width = Math.max(100, Math.floor(fRect.width * dpr));
+          fallCanvas.height = Math.max(200, Math.floor(fRect.height * dpr));
+
+          const nRect = nextCanvas.getBoundingClientRect();
+          nextCanvas.width = Math.max(40, Math.floor(nRect.width * dpr));
+          nextCanvas.height = Math.max(40, Math.floor(nRect.height * dpr));
+          drawFallNext();
+        }
+      }
+
+      function gameLoop(time = 0) {
+        const dt = Math.min(100, time - lastTime);
+        lastTime = time;
+        pulseTick++;
+
+        if (!isPaused && !isStudioOpen && !isGameOver) {
+          if (config.mode === 'timed') {
+            timeLeftMs -= dt;
+            if (timeLeftMs <= 0) {
+              timeLeftMs = 0;
+              updateHUD();
+              triggerGameOver('TEMPO ESGOTADO!', `Você fez ${score} pontos!`);
+            } else {
+              meterVal.textContent = formatTime(timeLeftMs);
+            }
+          } else if (config.mode === 'rising') {
+            riseCounterMs += dt;
+            const iv = getRiseIntervalMs();
+            if (riseCounterMs >= iv) {
+              riseCounterMs = 0;
+              if (isPuzzleMechanic()) pushFitRisingRow();
+              else pushFallRisingRow();
+            }
+            meterVal.textContent = `${Math.max(0, Math.ceil((iv - riseCounterMs) / 1000))}s`;
+          }
+
+          if (!isPuzzleMechanic()) {
+            if (flashingRows.length > 0) {
+              flashTicks++;
+              if (flashTicks >= 16) finalizeFallClear();
+            } else {
+              dropCounter += dt;
+              if (dropCounter >= getFallDropMs()) dropFallStep(false);
+            }
+          }
+        }
+
+        if (isPuzzleMechanic()) renderPuzzle();
+        else renderFalling();
+
+        animId = requestAnimationFrame(gameLoop);
+      }
+
+      // ================== INPUTS ==================
+      function getFitCellFromPointer(clientX, clientY, piece, isTouch) {
+        const rect = puzzleCanvas.getBoundingClientRect();
+        const cell = fitMetrics.cell;
+        const offY = isTouch ? -cell * 1.4 : 0;
+        const relX = clientX - rect.left;
+        const relY = clientY + offY - rect.top;
+        if (relX < -cell * 0.5 || relY < -cell * 0.5 || relX > rect.width + cell * 0.5 || relY > rect.height + cell * 0.5) return null;
+        if (!piece) {
+          return {
+            row: Math.min(gridSize - 1, Math.max(0, Math.floor(relY / cell))),
+            col: Math.min(gridSize - 1, Math.max(0, Math.floor(relX / cell)))
+          };
+        }
+        return {
+          row: Math.round(relY / cell - piece.shape.length / 2),
+          col: Math.round(relX / cell - piece.shape[0].length / 2)
+        };
+      }
+
+      let pointerDownInfo = null;
+      trayCanvas.addEventListener('pointerdown', (e) => {
+        if (!isPuzzleMechanic() || isPaused || isStudioOpen || isGameOver) return;
+        ensureAudio();
+        const rect = trayCanvas.getBoundingClientRect();
+        const slot = Math.min(2, Math.max(0, Math.floor(((e.clientX - rect.left) / rect.width) * 3)));
+        if (!tray[slot]) return;
+        bombArmed = false;
+        setStatus('JOGANDO');
+        updateHUD();
+        pointerDownInfo = { slot, startX: e.clientX, startY: e.clientY, isTouch: e.pointerType === 'touch', moved: false };
+        sfxPickup();
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isPuzzleMechanic() || isPaused || isStudioOpen || isGameOver) return;
+        if (pointerDownInfo) {
+          if (!pointerDownInfo.moved && Math.hypot(e.clientX - pointerDownInfo.startX, e.clientY - pointerDownInfo.startY) > 6) {
+            pointerDownInfo.moved = true;
+            selectedSlot = -1;
+            dragging = { slot: pointerDownInfo.slot, piece: tray[pointerDownInfo.slot], pointerX: e.clientX, pointerY: e.clientY, isTouch: pointerDownInfo.isTouch };
+          }
+          if (dragging) {
+            dragging.pointerX = e.clientX;
+            dragging.pointerY = e.clientY;
+            hoverCell = getFitCellFromPointer(e.clientX, e.clientY, dragging.piece, dragging.isTouch);
+          }
+        } else if (bombArmed) {
+          hoverCell = getFitCellFromPointer(e.clientX, e.clientY, null, false);
+        } else if (selectedSlot >= 0 && tray[selectedSlot]) {
+          hoverCell = getFitCellFromPointer(e.clientX, e.clientY, tray[selectedSlot], false);
+        }
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (pointerDownInfo) {
+          if (dragging) {
+            const target = getFitCellFromPointer(e.clientX, e.clientY, dragging.piece, dragging.isTouch);
+            if (target) placeFitPiece(dragging.slot, target.row, target.col);
+            dragging = null;
+            hoverCell = null;
+          } else {
+            selectedSlot = selectedSlot === pointerDownInfo.slot ? -1 : pointerDownInfo.slot;
+            hoverCell = null;
+          }
+          pointerDownInfo = null;
+        }
+      });
+
+      puzzleCanvas.addEventListener('pointerdown', (e) => {
+        if (!isPuzzleMechanic() || isPaused || isStudioOpen || isGameOver) return;
+        ensureAudio();
+        if (bombArmed) {
+          const target = getFitCellFromPointer(e.clientX, e.clientY, null, false);
+          if (target) detonateFitBomb(target.row, target.col);
+          return;
+        }
+        if (selectedSlot >= 0 && tray[selectedSlot]) {
+          const target = getFitCellFromPointer(e.clientX, e.clientY, tray[selectedSlot], false);
+          if (target) placeFitPiece(selectedSlot, target.row, target.col);
+        }
+      });
+
+      puzzleCanvas.addEventListener('pointerleave', () => { if (!dragging) hoverCell = null; });
+
+      function bindHold(id, fn, ms = 80) {
+        const el = document.getElementById(id);
+        let t1 = null, t2 = null;
+        const stop = () => { clearTimeout(t1); clearInterval(t2); el.classList.remove('pressed'); };
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          ensureAudio();
+          el.classList.add('pressed');
+          fn();
+          t1 = setTimeout(() => { t2 = setInterval(fn, ms); }, 170);
+        });
+        el.addEventListener('pointerup', stop);
+        el.addEventListener('pointerleave', stop);
+        el.addEventListener('pointercancel', stop);
+      }
+
+      bindHold('btnLeft', () => moveFall(-1), 80);
+      bindHold('btnRight', () => moveFall(1), 80);
+      bindHold('btnDown', () => dropFallStep(true), 55);
+      document.getElementById('btnRotateFall').addEventListener('pointerdown', (e) => { e.preventDefault(); ensureAudio(); rotateFall(); });
+      document.getElementById('btnDrop').addEventListener('pointerdown', (e) => { e.preventDefault(); ensureAudio(); hardDropFall(); });
+
+      btnRotateFit.addEventListener('click', () => { ensureAudio(); handleRotateAction(); });
+      btnBomb.addEventListener('click', () => { ensureAudio(); handleBombAction(); });
+      btnSwap.addEventListener('click', () => { ensureAudio(); handleSwapAction(); });
+
+      openStudioBtn.addEventListener('click', () => { ensureAudio(); if (isStudioOpen) closeStudioModal(); else openStudioModal(); });
+      overlayStudioBtn.addEventListener('click', () => { ensureAudio(); openStudioModal(); });
+      closeStudioBtn.addEventListener('click', () => { ensureAudio(); closeStudioModal(); });
+      pauseBtn.addEventListener('click', () => { ensureAudio(); togglePause(); });
+      overlayPrimaryBtn.addEventListener('click', () => { ensureAudio(); if (isGameOver) initGame(); else togglePause(); });
+      resetBtn.addEventListener('click', () => { ensureAudio(); initGame(); });
+
+      soundBtn.addEventListener('click', () => {
+        soundOn = !soundOn;
+        soundLabel.textContent = soundOn ? 'Som' : 'Mudo';
+        soundBtn.classList.toggle('bg-emerald-400', soundOn);
+        soundBtn.classList.toggle('bg-slate-600', !soundOn);
+        if (soundOn) { ensureAudio(); sfxPickup(); }
+      });
+
+      mechChoices.forEach(b => b.addEventListener('click', () => { ensureAudio(); sfxPickup(); draftConfig.mechanic = b.dataset.mechanic; syncStudioUI(); }));
+      themeChoices.forEach(b => b.addEventListener('click', () => { ensureAudio(); sfxPickup(); draftConfig.theme = b.dataset.themeChoice; document.body.setAttribute('data-theme', draftConfig.theme); syncStudioUI(); }));
+      modeChoices.forEach(b => b.addEventListener('click', () => { ensureAudio(); sfxPickup(); draftConfig.mode = b.dataset.mode; syncStudioUI(); }));
+      speedSlider.addEventListener('input', () => { draftConfig.startLevel = parseInt(speedSlider.value, 10) || 1; speedSliderVal.textContent = `Nível ${draftConfig.startLevel}`; });
+      optPowers.addEventListener('change', () => { draftConfig.enablePowers = optPowers.checked; });
+      optRotate.addEventListener('change', () => { draftConfig.enableRotate = optRotate.checked; });
+      optGhost.addEventListener('change', () => { draftConfig.showGhost = optGhost.checked; });
+
+      applyStudioBtn.addEventListener('click', () => {
+        ensureAudio();
+        config = { ...draftConfig };
+        initGame();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(e.code)) e.preventDefault();
+        ensureAudio();
+        if (e.code === 'KeyP') { togglePause(); return; }
+        if (e.code === 'KeyB') { handleBombAction(); return; }
+        if (e.code === 'KeyC') { handleSwapAction(); return; }
+        if (e.code === 'KeyR') { handleRotateAction(); return; }
+        if (!isPuzzleMechanic()) {
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') moveFall(-1);
+          else if (e.code === 'ArrowRight' || e.code === 'KeyD') moveFall(1);
+          else if (e.code === 'ArrowDown' || e.code === 'KeyS') dropFallStep(true);
+          else if (e.code === 'ArrowUp' || e.code === 'KeyW') rotateFall();
+          else if (e.code === 'Space') hardDropFall();
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvases);
+
+      window.onload = function () {
+        loadBest();
+        initGame();
+        lastTime = performance.now();
+        if (animId) cancelAnimationFrame(animId);
+        animId = requestAnimationFrame(gameLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
