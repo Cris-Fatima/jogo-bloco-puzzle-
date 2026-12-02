@@ -137,7 +137,7 @@
 <body data-theme="neon-pixel" class="flex flex-col items-center justify-center p-1.5 sm:p-3">
   <!-- Full-Viewport App Container -->
   <div class="main-panel w-full max-w-[540px] h-full max-h-[100dvh] rounded-2xl p-2.5 sm:p-3.5 flex flex-col gap-2 relative overflow-hidden shadow-2xl">
-    <!-- Top Header: Clear Title + Large 2D/3D & Modelos Buttons -->
+    <!-- Top Header -->
     <header class="flex items-center justify-between gap-2 shrink-0">
       <div class="min-w-0">
         <h1 class="title-text text-lg sm:text-xl font-extrabold tracking-tight leading-none truncate">Block Puzzle</h1>
@@ -176,7 +176,7 @@
       </div>
     </div>
 
-    <!-- Main Play Area (Fills remaining screen height!) -->
+    <!-- Main Play Area -->
     <main class="flex-1 min-h-0 flex flex-col gap-2">
       <!-- PUZZLE LAYOUT (8x8, 9x9, 10x10) -->
       <div id="puzzleArea" class="flex-1 min-h-0 flex flex-col gap-2">
@@ -201,8 +201,8 @@
             </div>
           </div>
           <div class="hud-box rounded-2xl p-2.5 text-center">
-            <div class="hud-label text-xs font-bold uppercase">Status</div>
-            <div id="fallStatusText" class="hud-value text-sm font-extrabold mt-0.5">Jogando</div>
+            <div class="hud-label text-xs font-bold uppercase">Dificuldade</div>
+            <div id="fallStatusText" class="hud-value text-sm font-extrabold mt-0.5">Fácil</div>
           </div>
           <div class="hud-box rounded-2xl p-2.5 text-center">
             <div class="hud-label text-xs font-bold uppercase">Linhas</div>
@@ -253,10 +253,10 @@
       </div>
     </div>
 
-    <!-- Bottom Utility Row: High-Contrast, Easy-to-Tap -->
+    <!-- Bottom Utility Row -->
     <footer class="flex items-center justify-between gap-2 shrink-0">
       <span id="statusBadge" class="hud-box hud-value text-xs sm:text-sm font-bold px-3 py-1.5 rounded-xl">
-        Jogando
+        Nível 1 • Fácil
       </span>
       <div class="flex items-center gap-2">
         <button id="pauseBtn" type="button"
@@ -276,7 +276,6 @@
 
     <!-- OVERLAY: Pause / Game Over / Customizer -->
     <div id="screenOverlay" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-30 overflow-y-auto">
-      <!-- Status View -->
       <div id="statusOverlayContent" class="w-full max-w-[340px] flex flex-col items-center">
         <h2 id="overlayTitle" class="text-2xl sm:text-3xl font-extrabold text-cyan-300 mb-2">Jogo Pausado</h2>
         <p id="overlaySub" class="text-base text-slate-200 mb-5">Toque em Continuar para voltar à partida.</p>
@@ -292,14 +291,12 @@
         </div>
       </div>
 
-      <!-- Studio Customizer View (Large & Readable for 50+) -->
       <div id="studioOverlayContent" class="hidden w-full max-w-[420px] flex flex-col gap-3 text-left my-auto">
         <div class="flex items-center justify-between">
           <h2 class="text-lg sm:text-xl font-extrabold text-cyan-300">Personalizar Jogo</h2>
           <button id="closeStudioBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-bold text-base">✕</button>
         </div>
 
-        <!-- 1. Style + Skill -->
         <div>
           <div class="text-xs sm:text-sm font-bold text-slate-300 uppercase mb-1.5">1. Estilo de Jogo e Habilidade</div>
           <div class="grid grid-cols-2 gap-2">
@@ -322,7 +319,6 @@
           </div>
         </div>
 
-        <!-- 2. Visual Theme & 2D/3D -->
         <div class="grid grid-cols-3 gap-2">
           <div class="col-span-2">
             <div class="text-xs sm:text-sm font-bold text-slate-300 uppercase mb-1.5">2. Visual</div>
@@ -343,7 +339,6 @@
           </div>
         </div>
 
-        <!-- 3. Challenge Mode -->
         <div>
           <div class="text-xs sm:text-sm font-bold text-slate-300 uppercase mb-1.5">3. Modo de Desafio</div>
           <div class="grid grid-cols-3 gap-2">
@@ -353,7 +348,6 @@
           </div>
         </div>
 
-        <!-- 4. Level & Toggles -->
         <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3 space-y-2.5">
           <div>
             <div class="flex items-center justify-between mb-1">
@@ -388,7 +382,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'block_puzzle_50plus_best_v1';
+      const STORAGE_KEY = 'block_puzzle_50plus_best_v2';
 
       const MODE_SKILLS = {
         'bp-8':    { icon: '💣', label: 'Bomba', cls: 'from-rose-500 to-rose-700',       desc: 'Explode 3×3 no tabuleiro' },
@@ -413,18 +407,28 @@
       const BP_MINI = [[[1]], [[1, 1]], [[1], [1]], [[1, 1], [1, 1]], [[1, 0], [1, 1]]];
       const BP_EASY = [
         [[1]], [[1, 1]], [[1], [1]], [[1, 1, 1]], [[1], [1], [1]],
-        [[1, 1], [1, 1]], [[1, 0], [1, 1]], [[0, 1], [1, 1]], [[1, 1], [1, 0]], [[1, 1], [0, 1]],
-        [[1, 1, 1], [0, 1, 0]], [[0, 1, 0], [1, 1, 1]], [[1, 0], [1, 1], [1, 0]], [[0, 1], [1, 1], [0, 1]]
+        [[1, 1], [1, 1]], [[1, 0], [1, 1]], [[0, 1], [1, 1]], [[1, 1], [1, 0]], [[1, 1], [0, 1]]
+      ];
+      const BP_MEDIUM = [
+        [[1, 1, 1, 1]], [[1], [1], [1], [1]],
+        [[1, 1, 1], [0, 1, 0]], [[0, 1, 0], [1, 1, 1]], [[1, 0], [1, 1], [1, 0]], [[0, 1], [1, 1], [0, 1]],
+        [[1, 1, 0], [0, 1, 1]], [[0, 1, 1], [1, 1, 0]], [[1, 0], [1, 1], [0, 1]], [[0, 1], [1, 1], [1, 0]]
       ];
       const BP_HARD = [
-        [[1, 1, 1, 1]], [[1], [1], [1], [1]],
+        [[1, 1, 1, 1, 1]], [[1], [1], [1], [1], [1]],
         [[1, 1, 1], [1, 1, 1]], [[1, 1], [1, 1], [1, 1]],
         [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
         [[1, 0, 0], [1, 0, 0], [1, 1, 1]], [[0, 0, 1], [0, 0, 1], [1, 1, 1]],
-        [[1, 1, 1], [1, 0, 0], [1, 0, 0]], [[1, 1, 1], [0, 0, 1], [0, 0, 1]],
-        [[1, 1, 0], [0, 1, 1]], [[0, 1, 1], [1, 1, 0]],
-        [[1, 0], [1, 1], [0, 1]], [[0, 1], [1, 1], [1, 0]]
+        [[1, 1, 1], [1, 0, 0], [1, 0, 0]], [[1, 1, 1], [0, 0, 1], [0, 0, 1]]
       ];
+      const BP_EXPERT = [
+        [[0, 1, 0], [1, 1, 1], [0, 1, 0]],             // Cruz (+)
+        [[1, 0, 1], [1, 1, 1]],                         // U
+        [[1, 1, 1], [1, 0, 1]],                         // U invertido
+        [[1, 0, 0], [0, 1, 0], [0, 0, 1]],             // Diagonal 3
+        [[0, 0, 1], [0, 1, 0], [1, 0, 0]]              // Diagonal 3 invertida
+      ];
+
       const TETROMINOES = [
         { name: 'I', matrix: [[1, 1, 1, 1]], ci: 0 },
         { name: 'O', matrix: [[1, 1], [1, 1]], ci: 3 },
@@ -546,6 +550,7 @@
       const sfxSlow = () => { tone(520, 0.1, 0.04, 0, 'sine'); tone(390, 0.12, 0.04, 0.08, 'sine'); tone(280, 0.18, 0.04, 0.16, 'sine'); };
       const sfxRise = () => tone(190, 0.1, 0.04, 0, 'triangle');
       const sfxClear = (c) => { const n = [523, 659, 784, 1046]; for (let i = 0; i < Math.min(c + 1, 4); i++) tone(n[i], 0.09, 0.045, i * 0.055); };
+      const sfxLevelUp = () => { tone(523, 0.09, 0.05, 0, 'triangle'); tone(659, 0.09, 0.05, 0.08, 'triangle'); tone(784, 0.1, 0.05, 0.16, 'triangle'); tone(1046, 0.18, 0.06, 0.24, 'triangle'); };
       const sfxGameOver = () => { tone(392, 0.12, 0.05, 0); tone(330, 0.12, 0.05, 0.13); tone(262, 0.12, 0.05, 0.26); tone(196, 0.28, 0.05, 0.39); };
 
       // Active Config
@@ -563,6 +568,15 @@
 
       function isPuzzleMechanic() { return config.mechanic !== 'falling'; }
       function getPuzzleGridSize() { return config.mechanic === 'bp-8' ? 8 : (config.mechanic === 'bp-9' ? 9 : 10); }
+
+      // Difficulty helper
+      function getDifficultyLabel(lvl) {
+        if (lvl <= 2) return 'Fácil';
+        if (lvl <= 4) return 'Médio';
+        if (lvl <= 6) return 'Difícil';
+        if (lvl <= 9) return 'Muito Difícil';
+        return 'Mestre';
+      }
 
       // Game State
       let score = 0, bestScore = 0, linesCleared = 0, level = 1, streak = 0;
@@ -610,42 +624,27 @@
         const is3D = config.viewDim === '3d';
 
         if (t === 'lcd-2000') {
-          const pad = Math.max(1, size * 0.08);
-          const bx = x + pad, by = y + pad, bs = size - pad * 2;
+          const pad = Math.max(1, size * 0.08), bx = x + pad, by = y + pad, bs = size - pad * 2;
           const color = boxAlt ? 'rgba(24, 34, 18, 0.18)' : 'rgba(24, 34, 18, 0.1)';
-          ctx.strokeStyle = color;
-          ctx.lineWidth = Math.max(1, bs * 0.11);
-          ctx.strokeRect(bx + 0.5, by + 0.5, bs - 1, bs - 1);
-          const ip = bs * 0.26;
-          ctx.fillStyle = color;
-          ctx.fillRect(bx + ip, by + ip, bs - ip * 2, bs - ip * 2);
+          ctx.strokeStyle = color; ctx.lineWidth = Math.max(1, bs * 0.11); ctx.strokeRect(bx + 0.5, by + 0.5, bs - 1, bs - 1);
+          const ip = bs * 0.26; ctx.fillStyle = color; ctx.fillRect(bx + ip, by + ip, bs - ip * 2, bs - ip * 2);
         } else if (t === 'wood-puzzle') {
-          const pad = Math.max(1.5, size * 0.05);
-          const bs = size - pad * 2;
+          const pad = Math.max(1.5, size * 0.05), bs = size - pad * 2;
           drawRoundedRect(ctx, x + pad, y + pad, bs, bs, Math.max(3, bs * 0.18));
-          ctx.fillStyle = boxAlt ? '#512b13' : '#40220f';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.14)';
-          ctx.lineWidth = 1;
-          ctx.stroke();
+          ctx.fillStyle = boxAlt ? '#512b13' : '#40220f'; ctx.fill();
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.14)'; ctx.lineWidth = 1; ctx.stroke();
         } else if (t === 'modern-dark') {
-          const pad = Math.max(1.5, size * 0.06);
-          const bs = size - pad * 2;
+          const pad = Math.max(1.5, size * 0.06), bs = size - pad * 2;
           drawRoundedRect(ctx, x + pad, y + pad, bs, bs, Math.max(3, bs * 0.22));
-          ctx.fillStyle = boxAlt ? 'rgba(51, 65, 85, 0.78)' : ((r + c) % 2 === 0 ? 'rgba(30, 41, 59, 0.85)' : 'rgba(30, 41, 59, 0.62)');
-          ctx.fill();
+          ctx.fillStyle = boxAlt ? 'rgba(51, 65, 85, 0.78)' : ((r + c) % 2 === 0 ? 'rgba(30, 41, 59, 0.85)' : 'rgba(30, 41, 59, 0.62)'); ctx.fill();
         } else if (t === 'pixel-art') {
           ctx.fillStyle = boxAlt ? '#262b54' : ((r + c) % 2 === 0 ? '#1c2140' : '#171b36');
           ctx.fillRect(x, y, size, size);
-          ctx.strokeStyle = 'rgba(129, 140, 248, 0.16)';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
+          ctx.strokeStyle = 'rgba(129, 140, 248, 0.16)'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
         } else {
           ctx.fillStyle = boxAlt ? '#171d3d' : ((r + c) % 2 === 0 ? '#11162e' : '#0d1126');
           ctx.fillRect(x, y, size, size);
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)'; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
         }
 
         if (is3D && t !== 'lcd-2000') {
@@ -658,10 +657,8 @@
       function draw3DBlock(ctx, x, y, size, color, alpha = 1) {
         const t = config.theme;
         const c = t === 'wood-puzzle' && color !== GARBAGE_COLOR ? WOOD_COLOR : color;
-        const pad = Math.max(1.5, size * 0.08);
-        const depth = Math.max(3, Math.round(size * 0.16));
-        const bx = Math.round(x + pad), by = Math.round(y + pad);
-        const bs = Math.max(5, Math.round(size - pad * 2));
+        const pad = Math.max(1.5, size * 0.08), depth = Math.max(3, Math.round(size * 0.16));
+        const bx = Math.round(x + pad), by = Math.round(y + pad), bs = Math.max(5, Math.round(size - pad * 2));
         const topX = bx - Math.round(depth * 0.45), topY = by - Math.round(depth * 0.6);
 
         ctx.save();
@@ -670,68 +667,40 @@
         if (t === 'lcd-2000') {
           ctx.fillStyle = 'rgba(24, 34, 18, 0.35)';
           ctx.beginPath();
-          ctx.moveTo(topX + bs, topY);
-          ctx.lineTo(topX + bs + depth * 0.65, topY + depth * 0.65);
-          ctx.lineTo(topX + bs + depth * 0.65, topY + bs + depth * 0.65);
-          ctx.lineTo(topX + depth * 0.65, topY + bs + depth * 0.65);
-          ctx.lineTo(topX, topY + bs);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = '#9aa980';
-          ctx.fillRect(topX, topY, bs, bs);
-          ctx.strokeStyle = '#182212';
-          ctx.lineWidth = Math.max(1.2, bs * 0.12);
-          ctx.strokeRect(topX + 0.5, topY + 0.5, bs - 1, bs - 1);
-          const ip = bs * 0.26;
-          ctx.fillStyle = '#182212';
-          ctx.fillRect(topX + ip, topY + ip, bs - ip * 2, bs - ip * 2);
-          ctx.restore();
-          return;
+          ctx.moveTo(topX + bs, topY); ctx.lineTo(topX + bs + depth * 0.65, topY + depth * 0.65);
+          ctx.lineTo(topX + bs + depth * 0.65, topY + bs + depth * 0.65); ctx.lineTo(topX + depth * 0.65, topY + bs + depth * 0.65);
+          ctx.lineTo(topX, topY + bs); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#9aa980'; ctx.fillRect(topX, topY, bs, bs);
+          ctx.strokeStyle = '#182212'; ctx.lineWidth = Math.max(1.2, bs * 0.12); ctx.strokeRect(topX + 0.5, topY + 0.5, bs - 1, bs - 1);
+          const ip = bs * 0.26; ctx.fillStyle = '#182212'; ctx.fillRect(topX + ip, topY + ip, bs - ip * 2, bs - ip * 2);
+          ctx.restore(); return;
         }
 
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
-        ctx.fillRect(bx + 2, by + 3, bs, bs);
-
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.4)'; ctx.fillRect(bx + 2, by + 3, bs, bs);
         const dx = Math.round(depth * 0.65), dy = Math.round(depth * 0.7);
         ctx.fillStyle = c.side || c.dark;
-        ctx.beginPath();
-        ctx.moveTo(topX + bs, topY); ctx.lineTo(topX + bs + dx, topY + dy);
-        ctx.lineTo(topX + bs + dx, topY + bs + dy); ctx.lineTo(topX + bs, topY + bs);
-        ctx.closePath(); ctx.fill();
-
+        ctx.beginPath(); ctx.moveTo(topX + bs, topY); ctx.lineTo(topX + bs + dx, topY + dy); ctx.lineTo(topX + bs + dx, topY + bs + dy); ctx.lineTo(topX + bs, topY + bs); ctx.closePath(); ctx.fill();
         ctx.fillStyle = c.dark;
-        ctx.beginPath();
-        ctx.moveTo(topX, topY + bs); ctx.lineTo(topX + bs, topY + bs);
-        ctx.lineTo(topX + bs + dx, topY + bs + dy); ctx.lineTo(topX + dx, topY + bs + dy);
-        ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(topX, topY + bs); ctx.lineTo(topX + bs, topY + bs); ctx.lineTo(topX + bs + dx, topY + bs + dy); ctx.lineTo(topX + dx, topY + bs + dy); ctx.closePath(); ctx.fill();
 
         if (t === 'neon-pixel' && alpha > 0.7) { ctx.shadowColor = c.glow; ctx.shadowBlur = 8; }
-        ctx.fillStyle = c.main;
-        ctx.fillRect(topX, topY, bs, bs);
-        ctx.shadowBlur = 0;
+        ctx.fillStyle = c.main; ctx.fillRect(topX, topY, bs, bs); ctx.shadowBlur = 0;
 
         const rim = Math.max(1.5, Math.floor(bs * 0.12));
-        ctx.fillStyle = c.light;
-        ctx.fillRect(topX, topY, bs, rim);
-        ctx.fillRect(topX, topY, rim, bs);
-
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
-        ctx.fillRect(topX + rim + 1, topY + rim + 1, Math.max(2, bs * 0.26), Math.max(2, bs * 0.26));
+        ctx.fillStyle = c.light; ctx.fillRect(topX, topY, bs, rim); ctx.fillRect(topX, topY, rim, bs);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.34)'; ctx.fillRect(topX + rim + 1, topY + rim + 1, Math.max(2, bs * 0.26), Math.max(2, bs * 0.26));
         ctx.restore();
       }
 
       function draw2DBlock(ctx, x, y, size, color, alpha = 1) {
         const t = config.theme;
         const c = t === 'wood-puzzle' && color !== GARBAGE_COLOR ? WOOD_COLOR : color;
-        ctx.save();
-        ctx.globalAlpha = alpha;
+        ctx.save(); ctx.globalAlpha = alpha;
 
         if (t === 'lcd-2000') {
           const pad = Math.max(1, size * 0.08), bx = x + pad, by = y + pad, bs = size - pad * 2;
-          ctx.strokeStyle = '#182212'; ctx.lineWidth = Math.max(1.2, bs * 0.12);
-          ctx.strokeRect(bx + 0.5, by + 0.5, bs - 1, bs - 1);
-          const ip = bs * 0.25; ctx.fillStyle = '#182212';
-          ctx.fillRect(bx + ip, by + ip, bs - ip * 2, bs - ip * 2);
+          ctx.strokeStyle = '#182212'; ctx.lineWidth = Math.max(1.2, bs * 0.12); ctx.strokeRect(bx + 0.5, by + 0.5, bs - 1, bs - 1);
+          const ip = bs * 0.25; ctx.fillStyle = '#182212'; ctx.fillRect(bx + ip, by + ip, bs - ip * 2, bs - ip * 2);
         } else if (t === 'wood-puzzle' || t === 'modern-dark') {
           const pad = Math.max(1.5, size * 0.06), bx = x + pad, by = y + pad, bs = size - pad * 2, rad = Math.max(3, bs * 0.2);
           drawRoundedRect(ctx, bx, by, bs, bs, rad); ctx.fillStyle = c.main; ctx.fill();
@@ -759,8 +728,7 @@
         ctx.save();
         if (!valid) { ctx.fillStyle = 'rgba(244, 63, 94, 0.42)'; ctx.fillRect(x + 2, y + 2, size - 4, size - 4); ctx.restore(); return; }
         if (config.theme === 'lcd-2000') {
-          ctx.strokeStyle = 'rgba(24, 34, 18, 0.6)'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
-          ctx.strokeRect(x + 2, y + 2, size - 4, size - 4);
+          ctx.strokeStyle = 'rgba(24, 34, 18, 0.6)'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.strokeRect(x + 2, y + 2, size - 4, size - 4);
         } else {
           drawThemedBlock(ctx, x, y, size, color, 0.38);
           ctx.strokeStyle = config.theme === 'wood-puzzle' ? '#fde68a' : color.light;
@@ -779,17 +747,37 @@
       }
       function addFloatingText(text, col, row, color = '#fde047') { floatingTexts.push({ text, col, row, color, alpha: 1, vy: -0.04 }); }
 
-      // ================== BLOCK PUZZLE ENGINE ==================
+      // ================== PROGRESSIVE DIFFICULTY ENGINE ==================
       function makePieceFromShape(shape) {
         const color = NEON_COLORS[Math.floor(Math.random() * NEON_COLORS.length)];
         let cells = 0; for (const r of shape) for (const v of r) if (v) cells++;
         return { shape: shape.map(r => [...r]), color, cells };
       }
+
+      // Piece difficulty scales smoothly with `level`!
       function randomFitPiece() {
-        const hardChance = Math.min(0.68, 0.28 + (level - 1) * 0.045);
-        const pool = Math.random() < hardChance ? BP_HARD : BP_EASY;
+        const roll = Math.random();
+        let pool;
+        if (level <= 1) {
+          pool = roll < 0.72 ? BP_EASY : BP_MEDIUM;
+        } else if (level <= 3) {
+          if (roll < 0.45) pool = BP_EASY;
+          else if (roll < 0.85) pool = BP_MEDIUM;
+          else pool = BP_HARD;
+        } else if (level <= 6) {
+          if (roll < 0.25) pool = BP_EASY;
+          else if (roll < 0.62) pool = BP_MEDIUM;
+          else if (roll < 0.9) pool = BP_HARD;
+          else pool = BP_EXPERT;
+        } else {
+          if (roll < 0.14) pool = BP_EASY;
+          else if (roll < 0.42) pool = BP_MEDIUM;
+          else if (roll < 0.76) pool = BP_HARD;
+          else pool = BP_EXPERT;
+        }
         return makePieceFromShape(pool[Math.floor(Math.random() * pool.length)]);
       }
+
       function refillTray() { tray = [randomFitPiece(), randomFitPiece(), randomFitPiece()]; }
       function refillMiniTray() {
         tray = [makePieceFromShape(BP_MINI[Math.floor(Math.random() * BP_MINI.length)]), makePieceFromShape(BP_MINI[Math.floor(Math.random() * BP_MINI.length)]), makePieceFromShape(BP_MINI[0])];
@@ -814,9 +802,9 @@
       }
       function checkFitNoMoves() {
         if (isGameOver) return;
-        if (tray.some(p => canFitPieceAnyRotation(p))) { if (!skillArmed) setStatus('Jogando'); return; }
+        if (tray.some(p => canFitPieceAnyRotation(p))) { if (!skillArmed) setStatus(`Nível ${level} • ${getDifficultyLabel(level)}`); return; }
         if ((config.enablePowers && skillCharges > 0) || swaps > 0) setStatus('Use um poder!');
-        else triggerGameOver('Fim de Jogo!', `Pontuação final: ${score}`);
+        else triggerGameOver('Fim de Jogo!', `Nível ${level} • Pontos: ${score}`);
       }
 
       function getClearsAfterPlacement(pieceCellsSet) {
@@ -839,6 +827,17 @@
         return { fullRows, fullCols, fullBoxes };
       }
 
+      function checkLevelUp(prevLevel) {
+        const newLevel = config.startLevel + Math.floor(linesCleared / 4);
+        if (newLevel > prevLevel) {
+          level = newLevel;
+          sfxLevelUp();
+          const cx = isPuzzleMechanic() ? gridSize / 2 : FALL_COLS / 2;
+          const cy = isPuzzleMechanic() ? gridSize / 2 : FALL_ROWS / 2;
+          addFloatingText(`Nível ${level}! (${getDifficultyLabel(level)})`, cx, cy, '#38bdf8');
+        }
+      }
+
       function placeFitPiece(slot, startRow, startCol) {
         const piece = tray[slot];
         if (!canPlaceFit(piece, startRow, startCol)) return false;
@@ -851,7 +850,7 @@
 
         if (total > 0) {
           streak++; linesCleared += total;
-          level = Math.min(10, Math.max(config.startLevel, config.startLevel + Math.floor(linesCleared / 6)));
+          const prevLvl = level;
           const set = new Set();
           fullRows.forEach(r => { for (let c = 0; c < gridSize; c++) set.add(`${r},${c}`); });
           fullCols.forEach(c => { for (let r = 0; r < gridSize; r++) set.add(`${r},${c}`); });
@@ -862,10 +861,11 @@
             fitGrid[r][c] = null;
           });
           const mult = total > 1 ? total : 1, streakBonus = streak > 1 ? (streak - 1) * 35 : 0;
-          gained += Math.round((total * 100 * mult + streakBonus) * (1 + (level - 1) * 0.15));
+          gained += Math.round((total * 100 * mult + streakBonus) * (1 + (level - 1) * 0.2));
           rechargePowers(total);
           addFloatingText(total > 1 ? `Combo x${total}! +${gained}` : `+${gained}`, startCol + piece.shape[0].length / 2, startRow + piece.shape.length / 2);
           sfxClear(total);
+          checkLevelUp(prevLvl);
         } else { streak = 0; sfxPlace(); }
 
         score += gained;
@@ -898,9 +898,10 @@
       }
 
       function pushFitRisingRow() {
-        if (fitGrid[0].some(c => c !== null)) { triggerGameOver('Fim de Jogo!', `Os blocos chegaram ao topo! Pontos: ${score}`); return; }
+        if (fitGrid[0].some(c => c !== null)) { triggerGameOver('Fim de Jogo!', `Nível ${level} • Pontos: ${score}`); return; }
         fitGrid.shift();
-        const holes = new Set(); while (holes.size < 2) holes.add(Math.floor(Math.random() * gridSize));
+        const holeCount = level >= 4 ? 1 : 2;
+        const holes = new Set(); while (holes.size < holeCount) holes.add(Math.floor(Math.random() * gridSize));
         fitGrid.push(Array.from({ length: gridSize }, (_, c) => (holes.has(c) ? null : GARBAGE_COLOR)));
         sfxRise(); checkFitNoMoves();
       }
@@ -986,7 +987,7 @@
           }
           if (!piece || (dragging && dragging.slot === i)) continue;
           const rows = piece.shape.length, cols = piece.shape[0].length;
-          const maxCell = Math.min((slotW - 20) / 4, (height - 14) / 4, 24);
+          const maxCell = Math.min((slotW - 20) / 5, (height - 14) / 4, 24);
           const sx = i * slotW + (slotW - cols * maxCell) / 2, sy = (height - rows * maxCell) / 2;
           for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (piece.shape[r][c]) drawThemedBlock(trayCtx, sx + c * maxCell, sy + r * maxCell, maxCell, piece.color, 1);
         }
@@ -1015,7 +1016,7 @@
       function spawnFallPiece() {
         const p = nextFall || randomFallPiece(); nextFall = randomFallPiece();
         currentFall = { ...p, x: Math.floor((FALL_COLS - p.matrix[0].length) / 2), y: 0 };
-        if (fallCollides(currentFall.matrix, currentFall.x, currentFall.y)) triggerGameOver('Fim de Jogo!', `Pontuação final: ${score}`);
+        if (fallCollides(currentFall.matrix, currentFall.x, currentFall.y)) triggerGameOver('Fim de Jogo!', `Nível ${level} • Pontos: ${score}`);
         drawFallNext();
       }
       function fallCollides(matrix, ox, oy) {
@@ -1056,7 +1057,7 @@
         else { sfxPlace(); spawnFallPiece(); }
       }
       function finalizeFallClear() {
-        const count = flashingRows.length;
+        const count = flashingRows.length, prevLvl = level;
         for (const r of flashingRows) for (let c = 0; c < FALL_COLS; c++) if (fallBoard[r][c]) spawnParticles(r, c, fallBoard[r][c], 4);
         const set = new Set(flashingRows);
         const rem = fallBoard.filter((_, idx) => !set.has(idx));
@@ -1064,16 +1065,17 @@
         fallBoard = rem; flashingRows = [];
         score += ([0, 100, 300, 500, 800][count] || count * 250) * level;
         linesCleared += count;
-        level = Math.min(10, Math.max(config.startLevel, config.startLevel + Math.floor(linesCleared / 8)));
-        rechargePowers(count); updateHUD(); spawnFallPiece();
+        rechargePowers(count);
+        checkLevelUp(prevLvl);
+        updateHUD(); spawnFallPiece();
       }
       function pushFallRisingRow() {
-        if (fallBoard[0].some(c => c !== null)) { triggerGameOver('Fim de Jogo!', `Pontuação final: ${score}`); return; }
+        if (fallBoard[0].some(c => c !== null)) { triggerGameOver('Fim de Jogo!', `Nível ${level} • Pontos: ${score}`); return; }
         fallBoard.shift();
         const hole = Math.floor(Math.random() * FALL_COLS);
         fallBoard.push(Array.from({ length: FALL_COLS }, (_, c) => (c === hole ? null : GARBAGE_COLOR)));
         if (currentFall && fallCollides(currentFall.matrix, currentFall.x, currentFall.y)) {
-          if (currentFall.y > 0) currentFall.y--; else { triggerGameOver('Fim de Jogo!', `Pontuação final: ${score}`); return; }
+          if (currentFall.y > 0) currentFall.y--; else { triggerGameOver('Fim de Jogo!', `Nível ${level} • Pontos: ${score}`); return; }
         }
         sfxRise();
       }
@@ -1116,11 +1118,11 @@
           else { ctx.save(); ctx.globalAlpha = p.life; ctx.fillStyle = p.color; const s = Math.max(2, Math.floor(p.size * cell)); ctx.fillRect(Math.floor(p.x * cell), Math.floor(p.y * cell), s, s); ctx.restore(); }
         }
         for (let i = floatingTexts.length - 1; i >= 0; i--) {
-          const ft = floatingTexts[i]; ft.row += ft.vy; ft.alpha -= 0.022;
+          const ft = floatingTexts[i]; ft.row += ft.vy; ft.alpha -= 0.02;
           if (ft.alpha <= 0) floatingTexts.splice(i, 1);
           else {
             ctx.save(); ctx.globalAlpha = ft.alpha; ctx.font = '800 18px Inter, sans-serif'; ctx.textAlign = 'center';
-            const tx = Math.min(Math.max(ft.col * cell, 75), widthPx - 75), ty = Math.max(ft.row * cell, 24);
+            const tx = Math.min(Math.max(ft.col * cell, 90), widthPx - 90), ty = Math.max(ft.row * cell, 26);
             ctx.fillStyle = config.theme === 'lcd-2000' ? '#182212' : ft.color; ctx.fillText(ft.text, tx, ty); ctx.restore();
           }
         }
@@ -1147,7 +1149,7 @@
         if (config.mechanic === 'bp-8' || config.mechanic === 'bp-9') {
           skillArmed = !skillArmed;
           if (skillArmed) { selectedSlot = -1; dragging = null; setStatus(config.mechanic === 'bp-8' ? 'Toque para explodir' : 'Toque na linha'); sfxSkillArm(); }
-          else setStatus('Jogando');
+          else setStatus(`Nível ${level} • ${getDifficultyLabel(level)}`);
           updateHUD();
         } else if (config.mechanic === 'bp-10') {
           skillCharges--; selectedSlot = -1; dragging = null; refillMiniTray(); sfxZap();
@@ -1170,8 +1172,11 @@
       }
 
       function setStatus(txt) { statusBadge.textContent = txt; fallStatusText.textContent = txt; }
-      function getRiseIntervalMs() { return Math.max(4200, (isPuzzleMechanic() ? 16000 : 12500) - (level - 1) * 1000); }
-      function getFallDropMs() { const base = Math.max(95, 720 - (level - 1) * 68); return slowMoMs > 0 ? base * 2.4 : base; }
+      function getRiseIntervalMs() { return Math.max(3800, (isPuzzleMechanic() ? 15500 : 12000) - (level - 1) * 1150); }
+      function getFallDropMs() {
+        const base = Math.max(85, Math.round(740 * Math.pow(0.84, level - 1)));
+        return slowMoMs > 0 ? base * 2.4 : base;
+      }
       function formatTime(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
 
       function updateHUD() {
@@ -1181,6 +1186,10 @@
         levelEl.textContent = String(level);
         fallLinesEl.textContent = String(linesCleared);
         dimToggleBtn.textContent = `Visão: ${config.viewDim.toUpperCase()}`;
+
+        if (!isGameOver && !isPaused && !isStudioOpen && !skillArmed && slowMoMs === 0) {
+          setStatus(`Nível ${level} • ${getDifficultyLabel(level)}`);
+        }
 
         if (config.mode === 'timed') { meterLabel.textContent = 'Tempo'; meterVal.textContent = formatTime(timeLeftMs); }
         else if (config.mode === 'rising') { meterLabel.textContent = 'Subida'; meterVal.textContent = `${Math.max(0, Math.ceil((getRiseIntervalMs() - riseCounterMs) / 1000))}s`; }
@@ -1221,7 +1230,7 @@
       }
       function closeStudioModal() {
         document.body.setAttribute('data-theme', config.theme); isStudioOpen = false; isPaused = false;
-        screenOverlay.classList.add('hidden'); setStatus('Jogando'); lastTime = performance.now();
+        screenOverlay.classList.add('hidden'); updateHUD(); lastTime = performance.now();
       }
       function syncStudioUI() {
         mechChoices.forEach(b => b.classList.toggle('active', b.dataset.mechanic === draftConfig.mechanic));
@@ -1236,7 +1245,7 @@
         if (isStudioOpen) { closeStudioModal(); return; }
         isPaused = !isPaused;
         if (isPaused) { setStatus('Pausado'); showStatusOverlay('Jogo Pausado', 'Toque em Continuar para voltar à partida.', 'Continuar'); }
-        else { setStatus(skillArmed ? 'Escolha onde usar' : (slowMoMs > 0 ? 'Câmera Lenta' : 'Jogando')); screenOverlay.classList.add('hidden'); lastTime = performance.now(); }
+        else { screenOverlay.classList.add('hidden'); updateHUD(); lastTime = performance.now(); }
       }
 
       function applyLayoutAndTheme() {
@@ -1255,7 +1264,7 @@
         skillArmed = false; slowMoMs = 0; timeLeftMs = 120000; riseCounterMs = 0;
         isPaused = false; isStudioOpen = false; isGameOver = false;
         particles = []; floatingTexts = []; clearingCells = [];
-        screenOverlay.classList.add('hidden'); setStatus('Jogando');
+        screenOverlay.classList.add('hidden');
 
         if (isPuzzleMechanic()) {
           gridSize = getPuzzleGridSize();
@@ -1275,30 +1284,22 @@
         if (isPuzzleMechanic()) {
           const cRect = boardContainer.getBoundingClientRect();
           const bSize = Math.max(120, Math.floor(Math.min(cRect.width - 12, cRect.height - 12)));
-          puzzleCanvas.style.width = `${bSize}px`;
-          puzzleCanvas.style.height = `${bSize}px`;
-          puzzleCanvas.width = Math.floor(bSize * dpr);
-          puzzleCanvas.height = Math.floor(bSize * dpr);
+          puzzleCanvas.style.width = `${bSize}px`; puzzleCanvas.style.height = `${bSize}px`;
+          puzzleCanvas.width = Math.floor(bSize * dpr); puzzleCanvas.height = Math.floor(bSize * dpr);
           fitMetrics = { size: bSize, cell: bSize / gridSize, dpr };
 
           const tRect = trayCanvas.getBoundingClientRect();
-          trayCanvas.width = Math.max(120, Math.floor(tRect.width * dpr));
-          trayCanvas.height = Math.max(60, Math.floor(tRect.height * dpr));
+          trayCanvas.width = Math.max(120, Math.floor(tRect.width * dpr)); trayCanvas.height = Math.max(60, Math.floor(tRect.height * dpr));
           trayMetrics = { width: tRect.width, height: tRect.height, dpr };
         } else {
           const fRect = fallContainer.getBoundingClientRect();
-          const maxH = Math.max(200, fRect.height - 12);
-          const maxW = Math.max(100, fRect.width - 12);
-          const fH = Math.floor(Math.min(maxH, maxW * 2));
-          const fW = Math.floor(fH / 2);
-          fallCanvas.style.width = `${fW}px`;
-          fallCanvas.style.height = `${fH}px`;
-          fallCanvas.width = Math.floor(fW * dpr);
-          fallCanvas.height = Math.floor(fH * dpr);
+          const maxH = Math.max(200, fRect.height - 12), maxW = Math.max(100, fRect.width - 12);
+          const fH = Math.floor(Math.min(maxH, maxW * 2)), fW = Math.floor(fH / 2);
+          fallCanvas.style.width = `${fW}px`; fallCanvas.style.height = `${fH}px`;
+          fallCanvas.width = Math.floor(fW * dpr); fallCanvas.height = Math.floor(fH * dpr);
 
           const nRect = nextCanvas.getBoundingClientRect();
-          nextCanvas.width = Math.max(40, Math.floor(nRect.width * dpr));
-          nextCanvas.height = Math.max(40, Math.floor(nRect.height * dpr));
+          nextCanvas.width = Math.max(40, Math.floor(nRect.width * dpr)); nextCanvas.height = Math.max(40, Math.floor(nRect.height * dpr));
           drawFallNext();
         }
       }
@@ -1306,10 +1307,10 @@
       function gameLoop(time = 0) {
         const dt = Math.min(100, time - lastTime); lastTime = time; pulseTick++;
         if (!isPaused && !isStudioOpen && !isGameOver) {
-          if (slowMoMs > 0) { slowMoMs = Math.max(0, slowMoMs - dt); if (slowMoMs === 0) { setStatus('Jogando'); updateHUD(); } }
+          if (slowMoMs > 0) { slowMoMs = Math.max(0, slowMoMs - dt); if (slowMoMs === 0) updateHUD(); }
           if (config.mode === 'timed') {
             timeLeftMs -= dt;
-            if (timeLeftMs <= 0) { timeLeftMs = 0; updateHUD(); triggerGameOver('Tempo Esgotado!', `Você fez ${score} pontos!`); }
+            if (timeLeftMs <= 0) { timeLeftMs = 0; updateHUD(); triggerGameOver('Tempo Esgotado!', `Nível ${level} • Pontos: ${score}`); }
             else meterVal.textContent = formatTime(timeLeftMs);
           } else if (config.mode === 'rising') {
             riseCounterMs += dt; const iv = getRiseIntervalMs();
@@ -1340,7 +1341,7 @@
         ensureAudio();
         const rect = trayCanvas.getBoundingClientRect(), slot = Math.min(2, Math.max(0, Math.floor(((e.clientX - rect.left) / rect.width) * 3)));
         if (!tray[slot]) return;
-        skillArmed = false; setStatus('Jogando'); updateHUD();
+        skillArmed = false; updateHUD();
         pointerDownInfo = { slot, startX: e.clientX, startY: e.clientY, isTouch: e.pointerType === 'touch', moved: false };
         sfxPickup();
       });
