@@ -1,0 +1,24 @@
+{
+  "name": "Mestre dos Blocos - Puzzle3D",
+  "short_name": "Mestre Blocos",
+  "description": "Jogo de blocos de encaixe 2D e 3D com múltiplos modos, temas visuais, habilidades exclusivas e progressão de níveis.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1021",
+  "theme_color": "#0b1021",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

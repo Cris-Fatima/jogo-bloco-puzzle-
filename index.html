@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Block Puzzle — 2D & 3D</title>
+  <title>Mestre dos Blocos - Puzzle3D</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -133,6 +133,9 @@
       box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
     }
   </style>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0b1021" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
 </head>
 <body data-theme="neon-pixel" class="flex flex-col items-center justify-center p-1.5 sm:p-3">
   <!-- Full-Viewport App Container -->
@@ -140,7 +143,7 @@
     <!-- Top Header -->
     <header class="flex items-center justify-between gap-2 shrink-0">
       <div class="min-w-0">
-        <h1 class="title-text text-lg sm:text-xl font-extrabold tracking-tight leading-none truncate">Block Puzzle</h1>
+        <h1 class="title-text text-lg sm:text-xl font-extrabold tracking-tight leading-none truncate">Mestre dos Blocos - Puzzle3D</h1>
         <p id="modeHeaderTag" class="hud-label text-xs sm:text-sm font-semibold mt-0.5 truncate">8×8 • Clássico</p>
       </div>
 
@@ -1442,6 +1445,11 @@
 
       window.addEventListener('resize', resizeCanvases);
       window.onload = function () { loadBest(); initGame(); lastTime = performance.now(); if (animId) cancelAnimationFrame(animId); animId = requestAnimationFrame(gameLoop); };
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
     })();
   </script>
 </body>
