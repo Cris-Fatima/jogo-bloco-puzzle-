@@ -262,6 +262,7 @@
         Nível 1 • Fácil
       </span>
       <div class="flex items-center gap-2">
+        <button id="adRewardBtn" type="button" title="Ganhar +1 Poder e +1 Troca" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm">🎬 +1 Poder</button>
         <button id="pauseBtn" type="button"
           class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs sm:text-sm">
           Pausar
@@ -276,6 +277,8 @@
         </button>
       </div>
     </footer>
+    <!-- Espaço reservado para Banner (separado dos botões) -->
+    <div id="adBannerSlot" class="w-full h-[52px] shrink-0 rounded-xl bg-slate-900/80 border border-dashed border-slate-600 flex items-center justify-center text-[11px] font-semibold text-slate-400">Espaço para Banner (AdMob / AdSense)</div>
 
     <!-- OVERLAY: Pause / Game Over / Customizer -->
     <div id="screenOverlay" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-sm flex flex-col items-center justify-center p-4 text-center z-30 overflow-y-auto">
@@ -385,6 +388,66 @@
 
   <script>
     (function () {
+      
+      // ================== CONFIGURAÇÃO DE ANÚNCIOS (CrisTech Studios) ==================
+      // Troque mode para 'admob' (via Capacitor) ou 'adsense' (domínio próprio) e cole seus IDs reais:
+      window.CRISTECH_ADS = {
+        mode: 'admob', // 'demo' | 'admob' | 'adsense'
+        admobAppId: 'ca-app-pub-3739937766907517~8290598025',
+        admobBannerId: 'ca-app-pub-3739937766907517/1082366859',
+        admobRewardedId: 'ca-app-pub-3739937766907517/8769285186',
+        adsenseClient: 'ca-pub-XXXXXXXXXXXXXXXX',
+        adsenseBannerSlot: '1234567890'
+      };
+
+      function showRewardedAd(onReward) {
+        const cfg = window.CRISTECH_ADS;
+        // 1. AdMob nativo via Capacitor (quando empacotado no Android Studio)
+        if (cfg.mode === 'admob' && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
+          const AdMob = window.Capacitor.Plugins.AdMob;
+          AdMob.prepareRewardVideoAd({ adId: cfg.admobRewardedId })
+            .then(() => AdMob.showRewardVideoAd())
+            .then(() => onReward())
+            .catch(() => {});
+          return;
+        }
+        // 2. Modo demonstração (3s) para testar a recompensa antes de publicar
+        const modal = document.getElementById('adRewardModal');
+        const txt = document.getElementById('adCountdownText');
+        const bar = document.getElementById('adProgressBar');
+        const cancelBtn = document.getElementById('adCancelBtn');
+        if (!modal) { onReward(); return; }
+        let sec = 3;
+        modal.classList.remove('hidden');
+        txt.textContent = `Recompensa liberada em ${sec}s`;
+        bar.style.width = '10%';
+        let iv = setInterval(() => {
+          sec--;
+          bar.style.width = `${Math.round(((3 - sec) / 3) * 100)}%`;
+          if (sec <= 0) {
+            clearInterval(iv);
+            modal.classList.add('hidden');
+            onReward();
+          } else {
+            txt.textContent = `Recompensa liberada em ${sec}s`;
+          }
+        }, 1000);
+        cancelBtn.onclick = () => { clearInterval(iv); modal.classList.add('hidden'); };
+      }
+
+      function initBannerAd() {
+        const cfg = window.CRISTECH_ADS;
+        const slot = document.getElementById('adBannerSlot');
+        if (!slot) return;
+        if (cfg.mode === 'admob' && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
+          window.Capacitor.Plugins.AdMob.showBanner({ adId: cfg.admobBannerId, position: 'BOTTOM_CENTER' }).catch(() => {});
+          slot.classList.add('hidden');
+        } else if (cfg.mode === 'adsense') {
+          slot.innerHTML = `<ins class="adsbygoogle" style="display:block;width:100%;height:50px" data-ad-client="${cfg.adsenseClient}" data-ad-slot="${cfg.adsenseBannerSlot}"></ins>`;
+          try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+        }
+      }
+
       const STORAGE_KEY = 'block_puzzle_50plus_best_v2';
 
       const MODE_SKILLS = {
@@ -1409,6 +1472,20 @@
       pauseBtn.addEventListener('click', () => { ensureAudio(); togglePause(); });
       overlayPrimaryBtn.addEventListener('click', () => { ensureAudio(); if (isGameOver) initGame(); else togglePause(); });
       resetBtn.addEventListener('click', () => { ensureAudio(); initGame(); });
+      const adRewardBtn = document.getElementById('adRewardBtn');
+      if (adRewardBtn) {
+        adRewardBtn.addEventListener('click', () => {
+          ensureAudio();
+          showRewardedAd(() => {
+            skillCharges = Math.min(5, skillCharges + 1);
+            swaps = Math.min(5, swaps + 1);
+            addFloatingText('+1 Poder e +1 Troca!', isPuzzleMechanic() ? gridSize / 2 : 5, isPuzzleMechanic() ? gridSize / 2 : 10, '#fde047');
+            sfxLevelUp();
+            updateHUD();
+          });
+        });
+      }
+      initBannerAd();
 
       soundBtn.addEventListener('click', () => {
         soundOn = !soundOn; soundBtn.textContent = soundOn ? 'Som: Sim' : 'Som: Não';
@@ -1452,5 +1529,19 @@
       }
     })();
   </script>
+
+  <!-- Rewarded Ad Modal (Simulador em modo demo; substituído pelo SDK no AdMob/AdSense) -->
+  <div id="adRewardModal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="w-full max-w-[360px] rounded-2xl bg-slate-900 border-2 border-amber-400/50 p-5 text-center space-y-3 shadow-2xl">
+      <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Anúncio Premiado</div>
+      <h3 class="text-xl font-extrabold text-white">Assistindo anúncio...</h3>
+      <p id="adCountdownText" class="text-sm text-slate-300">Recompensa liberada em 3s</p>
+      <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+        <div id="adProgressBar" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <button id="adCancelBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-700 text-slate-200 text-xs font-bold">Fechar</button>
+    </div>
+  </div>
+
 </body>
 </html>
