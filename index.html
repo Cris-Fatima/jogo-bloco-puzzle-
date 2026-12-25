@@ -191,28 +191,6 @@
         </div>
       </div>
 
-      <!-- FALLING LAYOUT (10x20) -->
-      <div id="fallingArea" class="hidden flex-1 min-h-0 flex gap-2.5 items-stretch">
-        <div id="fallContainer" class="board-surface flex-1 min-h-0 rounded-2xl p-1.5 flex items-center justify-center">
-          <canvas id="fallBoardCanvas"></canvas>
-        </div>
-        <div class="w-[120px] sm:w-[140px] shrink-0 flex flex-col justify-between gap-2">
-          <div class="hud-box rounded-2xl p-2 text-center">
-            <div class="hud-label text-xs font-bold uppercase mb-1.5">Próxima</div>
-            <div class="board-surface rounded-xl p-1.5 flex items-center justify-center">
-              <canvas id="nextCanvas" class="w-[78px] h-[78px] sm:w-[88px] sm:h-[88px]"></canvas>
-            </div>
-          </div>
-          <div class="hud-box rounded-2xl p-2.5 text-center">
-            <div class="hud-label text-xs font-bold uppercase">Dificuldade</div>
-            <div id="fallStatusText" class="hud-value text-sm font-extrabold mt-0.5">Fácil</div>
-          </div>
-          <div class="hud-box rounded-2xl p-2.5 text-center">
-            <div class="hud-label text-xs font-bold uppercase">Linhas</div>
-            <div id="fallLinesEl" class="hud-value text-2xl font-extrabold">0</div>
-          </div>
-        </div>
-      </div>
     </main>
 
     <!-- Big Action & Power Buttons -->
@@ -236,24 +214,6 @@
         <span>Trocar</span>
         <span id="swapCount" class="px-2 py-0.5 rounded-md bg-black/35 text-amber-300 text-xs sm:text-sm font-extrabold">3</span>
       </button>
-    </div>
-
-    <!-- Tactile D-Pad (Shown only in Falling 10x20 mode) -->
-    <div id="fallingControls" class="hidden flex items-center justify-between gap-2 shrink-0 pt-0.5">
-      <div class="grid grid-cols-3 gap-1.5 w-[176px]">
-        <button id="btnLeft" type="button" aria-label="Esquerda"
-          class="big-btn rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xl flex items-center justify-center">◀</button>
-        <button id="btnDown" type="button" aria-label="Descer"
-          class="big-btn rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xl flex items-center justify-center">▼</button>
-        <button id="btnRight" type="button" aria-label="Direita"
-          class="big-btn rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xl flex items-center justify-center">▶</button>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="btnDrop" type="button"
-          class="big-btn px-3.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-sm">⬇ Cair</button>
-        <button id="btnRotateFall" type="button"
-          class="big-btn px-4 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-400 text-white font-extrabold text-sm">↻ Girar</button>
-      </div>
     </div>
 
     <!-- Bottom Utility Row -->
@@ -314,13 +274,9 @@
               <div class="text-sm font-extrabold">Blocos 9×9</div>
               <div class="text-xs opacity-90">⚡ Raio (limpa linha)</div>
             </button>
-            <button type="button" data-mechanic="bp-10" class="mech-choice choice-btn rounded-xl p-2.5 text-left">
+            <button type="button" data-mechanic="bp-10" class="col-span-2 mech-choice choice-btn rounded-xl p-2.5 text-left">
               <div class="text-sm font-extrabold">Encaixe 10×10</div>
               <div class="text-xs opacity-90">🪄 Peças Mini</div>
-            </button>
-            <button type="button" data-mechanic="falling" class="mech-choice choice-btn rounded-xl p-2.5 text-left">
-              <div class="text-sm font-extrabold">Caindo 10×20</div>
-              <div class="text-xs opacity-90">❄️ Câmera Lenta</div>
             </button>
           </div>
         </div>
@@ -453,8 +409,7 @@
       const MODE_SKILLS = {
         'bp-8':    { icon: '💣', label: 'Bomba', cls: 'from-rose-500 to-rose-700',       desc: 'Explode 3×3 no tabuleiro' },
         'bp-9':    { icon: '⚡', label: 'Raio',  cls: 'from-amber-500 to-orange-600',    desc: 'Limpa uma linha inteira' },
-        'bp-10':   { icon: '🪄', label: 'Mini',  cls: 'from-emerald-500 to-teal-700',    desc: 'Gera 3 peças pequenas' },
-        'falling': { icon: '❄️', label: 'Lento', cls: 'from-sky-500 to-blue-700',        desc: 'Desacelera a queda por 8s' }
+        'bp-10':   { icon: '🪄', label: 'Mini',  cls: 'from-emerald-500 to-teal-700',    desc: 'Gera 3 peças pequenas' }
       };
 
       const NEON_COLORS = [
@@ -495,38 +450,20 @@
         [[0, 0, 1], [0, 1, 0], [1, 0, 0]]              // Diagonal 3 invertida
       ];
 
-      const TETROMINOES = [
-        { name: 'I', matrix: [[1, 1, 1, 1]], ci: 0 },
-        { name: 'O', matrix: [[1, 1], [1, 1]], ci: 3 },
-        { name: 'T', matrix: [[0, 1, 0], [1, 1, 1]], ci: 1 },
-        { name: 'S', matrix: [[0, 1, 1], [1, 1, 0]], ci: 2 },
-        { name: 'Z', matrix: [[1, 1, 0], [0, 1, 1]], ci: 4 },
-        { name: 'J', matrix: [[1, 0, 0], [1, 1, 1]], ci: 5 },
-        { name: 'L', matrix: [[0, 0, 1], [1, 1, 1]], ci: 6 }
-      ];
 
       // DOM elements
       const puzzleArea = document.getElementById('puzzleArea');
       const boardContainer = document.getElementById('boardContainer');
-      const fallArea = document.getElementById('fallingArea');
-      const fallContainer = document.getElementById('fallContainer');
-      const fallingControls = document.getElementById('fallingControls');
       const puzzleCanvas = document.getElementById('puzzleBoardCanvas');
       const puzzleCtx = puzzleCanvas.getContext('2d');
       const trayCanvas = document.getElementById('trayCanvas');
       const trayCtx = trayCanvas.getContext('2d');
-      const fallCanvas = document.getElementById('fallBoardCanvas');
-      const fallCtx = fallCanvas.getContext('2d');
-      const nextCanvas = document.getElementById('nextCanvas');
-      const nextCtx = nextCanvas.getContext('2d');
 
       const scoreEl = document.getElementById('scoreEl');
       const bestEl = document.getElementById('bestEl');
       const levelEl = document.getElementById('levelEl');
       const meterLabel = document.getElementById('meterLabel');
       const meterVal = document.getElementById('meterVal');
-      const fallLinesEl = document.getElementById('fallLinesEl');
-      const fallStatusText = document.getElementById('fallStatusText');
       const statusBadge = document.getElementById('statusBadge');
       const modeHeaderTag = document.getElementById('modeHeaderTag');
       const dimToggleBtn = document.getElementById('dimToggleBtn');
@@ -606,14 +543,12 @@
       }
 
       const sfxPickup = () => tone(420, 0.04, 0.025, 0, 'triangle');
-      const sfxMove = () => tone(330, 0.03, 0.022);
       const sfxRotate = () => tone(550, 0.045, 0.028);
       const sfxPlace = () => { tone(230, 0.05, 0.035); tone(330, 0.04, 0.025, 0.02, 'triangle'); };
       const sfxSwap = () => { tone(440, 0.05, 0.03, 0, 'triangle'); tone(660, 0.07, 0.03, 0.045, 'triangle'); };
       const sfxSkillArm = () => { tone(620, 0.06, 0.035, 0, 'sawtooth'); tone(880, 0.08, 0.035, 0.06, 'sawtooth'); };
       const sfxExplode = () => { tone(140, 0.14, 0.07, 0, 'sawtooth'); tone(95, 0.22, 0.06, 0.06, 'square'); tone(65, 0.26, 0.05, 0.12, 'sawtooth'); };
       const sfxZap = () => { tone(880, 0.06, 0.05, 0, 'sawtooth'); tone(1174, 0.08, 0.05, 0.05, 'square'); tone(660, 0.12, 0.04, 0.1, 'triangle'); };
-      const sfxSlow = () => { tone(520, 0.1, 0.04, 0, 'sine'); tone(390, 0.12, 0.04, 0.08, 'sine'); tone(280, 0.18, 0.04, 0.16, 'sine'); };
       const sfxRise = () => tone(190, 0.1, 0.04, 0, 'triangle');
       const sfxClear = (c) => { const n = [523, 659, 784, 1046]; for (let i = 0; i < Math.min(c + 1, 4); i++) tone(n[i], 0.09, 0.045, i * 0.055); };
       const sfxLevelUp = () => { tone(523, 0.09, 0.05, 0, 'triangle'); tone(659, 0.09, 0.05, 0.08, 'triangle'); tone(784, 0.1, 0.05, 0.16, 'triangle'); tone(1046, 0.18, 0.06, 0.24, 'triangle'); };
@@ -632,7 +567,6 @@
       };
       let draftConfig = { ...config };
 
-      function isPuzzleMechanic() { return config.mechanic !== 'falling'; }
       function getPuzzleGridSize() { return config.mechanic === 'bp-8' ? 8 : (config.mechanic === 'bp-9' ? 9 : 10); }
 
       // Difficulty helper
@@ -647,7 +581,7 @@
       // Game State
       let score = 0, bestScore = 0, linesCleared = 0, level = 1, streak = 0;
       let skillCharges = 2, swaps = 3, linesTowardSkill = 0, linesTowardSwap = 0;
-      let skillArmed = false, slowMoMs = 0;
+      let skillArmed = false;
       let isPaused = false, isStudioOpen = false, isGameOver = false;
       let timeLeftMs = 120000, riseCounterMs = 0, lastTime = 0, animId = null, pulseTick = 0;
 
@@ -655,10 +589,6 @@
       let gridSize = 8, fitGrid = [], tray = [null, null, null], selectedSlot = -1, dragging = null, hoverCell = null;
       let fitMetrics = { size: 300, cell: 37.5, dpr: 1 }, trayMetrics = { width: 300, height: 98, dpr: 1 };
       let clearingCells = [];
-
-      // Falling state
-      const FALL_COLS = 10, FALL_ROWS = 20;
-      let fallBoard = [], currentFall = null, nextFall = null, dropCounter = 0, flashingRows = [], flashTicks = 0;
 
       // FX
       let particles = [], floatingTexts = [];
@@ -898,8 +828,8 @@
         if (newLevel > prevLevel) {
           level = newLevel;
           sfxLevelUp();
-          const cx = isPuzzleMechanic() ? gridSize / 2 : FALL_COLS / 2;
-          const cy = isPuzzleMechanic() ? gridSize / 2 : FALL_ROWS / 2;
+          const cx = gridSize / 2;
+          const cy = gridSize / 2;
           addFloatingText(`Nível ${level}! (${getDifficultyLabel(level)})`, cx, cy, '#38bdf8');
         }
       }
@@ -1073,110 +1003,6 @@
         dragCtx.restore();
       }
 
-      // ================== FALLING (10x20) ENGINE ==================
-      function randomFallPiece(excludeName = null) {
-        const pool = excludeName ? TETROMINOES.filter(p => p.name !== excludeName) : TETROMINOES;
-        const t = pool[Math.floor(Math.random() * pool.length)];
-        return { name: t.name, matrix: t.matrix.map(r => [...r]), color: NEON_COLORS[t.ci] };
-      }
-      function spawnFallPiece() {
-        const p = nextFall || randomFallPiece(); nextFall = randomFallPiece();
-        currentFall = { ...p, x: Math.floor((FALL_COLS - p.matrix[0].length) / 2), y: 0 };
-        if (fallCollides(currentFall.matrix, currentFall.x, currentFall.y)) triggerGameOver('Fim de Jogo!', `Nível ${level} • Pontos: ${score}`);
-        drawFallNext();
-      }
-      function fallCollides(matrix, ox, oy) {
-        for (let r = 0; r < matrix.length; r++) for (let c = 0; c < matrix[r].length; c++) {
-          if (!matrix[r][c]) continue;
-          const nx = ox + c, ny = oy + r;
-          if (nx < 0 || nx >= FALL_COLS || ny >= FALL_ROWS) return true;
-          if (ny >= 0 && fallBoard[ny][nx] !== null) return true;
-        }
-        return false;
-      }
-      function moveFall(dx) {
-        if (isPaused || isStudioOpen || isGameOver || flashingRows.length > 0 || !currentFall) return;
-        if (!fallCollides(currentFall.matrix, currentFall.x + dx, currentFall.y)) { currentFall.x += dx; sfxMove(); }
-      }
-      function rotateFall() {
-        if (isPaused || isStudioOpen || isGameOver || flashingRows.length > 0 || !currentFall) return;
-        const rot = rotateMatrix(currentFall.matrix);
-        for (const k of [0, -1, 1, -2, 2]) if (!fallCollides(rot, currentFall.x + k, currentFall.y)) { currentFall.matrix = rot; currentFall.x += k; sfxRotate(); return; }
-      }
-      function dropFallStep(manual = false) {
-        if (isPaused || isStudioOpen || isGameOver || flashingRows.length > 0 || !currentFall) return;
-        if (!fallCollides(currentFall.matrix, currentFall.x, currentFall.y + 1)) { currentFall.y++; if (manual) { score += 1; updateHUD(); } }
-        else lockFallPiece();
-        dropCounter = 0;
-      }
-      function hardDropFall() {
-        if (isPaused || isStudioOpen || isGameOver || flashingRows.length > 0 || !currentFall) return;
-        let d = 0; while (!fallCollides(currentFall.matrix, currentFall.x, currentFall.y + 1)) { currentFall.y++; d++; }
-        score += d * 2; updateHUD(); lockFallPiece(); dropCounter = 0;
-      }
-      function lockFallPiece() {
-        const { matrix, x, y, color } = currentFall;
-        for (let r = 0; r < matrix.length; r++) for (let c = 0; c < matrix[r].length; c++) if (matrix[r][c] && y + r >= 0) fallBoard[y + r][x + c] = color;
-        const full = [];
-        for (let r = 0; r < FALL_ROWS; r++) if (fallBoard[r].every(cell => cell !== null)) full.push(r);
-        if (full.length > 0) { flashingRows = full; flashTicks = 0; currentFall = null; sfxClear(full.length); }
-        else { sfxPlace(); spawnFallPiece(); }
-      }
-      function finalizeFallClear() {
-        const count = flashingRows.length, prevLvl = level;
-        for (const r of flashingRows) for (let c = 0; c < FALL_COLS; c++) if (fallBoard[r][c]) spawnParticles(r, c, fallBoard[r][c], 4);
-        const set = new Set(flashingRows);
-        const rem = fallBoard.filter((_, idx) => !set.has(idx));
-        while (rem.length < FALL_ROWS) rem.unshift(Array(FALL_COLS).fill(null));
-        fallBoard = rem; flashingRows = [];
-        score += ([0, 100, 300, 500, 800][count] || count * 250) * level;
-        linesCleared += count;
-        rechargePowers(count);
-        checkLevelUp(prevLvl);
-        updateHUD(); spawnFallPiece();
-      }
-      function pushFallRisingRow() {
-        if (fallBoard[0].some(c => c !== null)) { triggerGameOver('Fim de Jogo!', `Nível ${level} • Pontos: ${score}`); return; }
-        fallBoard.shift();
-        const hole = Math.floor(Math.random() * FALL_COLS);
-        fallBoard.push(Array.from({ length: FALL_COLS }, (_, c) => (c === hole ? null : GARBAGE_COLOR)));
-        if (currentFall && fallCollides(currentFall.matrix, currentFall.x, currentFall.y)) {
-          if (currentFall.y > 0) currentFall.y--; else { triggerGameOver('Fim de Jogo!', `Nível ${level} • Pontos: ${score}`); return; }
-        }
-        sfxRise();
-      }
-      function drawFallNext() {
-        const dpr = window.devicePixelRatio || 1, w = nextCanvas.width / dpr, h = nextCanvas.height / dpr, cell = w / 4;
-        nextCtx.save(); nextCtx.scale(dpr, dpr); nextCtx.clearRect(0, 0, w, h);
-        for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) drawCellBackground(nextCtx, c * cell, r * cell, cell, r, c);
-        if (nextFall) {
-          const rows = nextFall.matrix.length, cols = nextFall.matrix[0].length, ox = (4 - cols) / 2, oy = (4 - rows) / 2;
-          for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (nextFall.matrix[r][c]) drawThemedBlock(nextCtx, (ox + c) * cell, (oy + r) * cell, cell, nextFall.color, 1);
-        }
-        nextCtx.restore();
-      }
-      function renderFalling() {
-        const dpr = window.devicePixelRatio || 1, w = fallCanvas.width / dpr, h = fallCanvas.height / dpr, cell = w / FALL_COLS;
-        fallCtx.save(); fallCtx.scale(dpr, dpr); fallCtx.clearRect(0, 0, w, h);
-        const flashHide = flashingRows.length > 0 && Math.floor(flashTicks / 3) % 2 === 1;
-        for (let r = 0; r < FALL_ROWS; r++) for (let c = 0; c < FALL_COLS; c++) drawCellBackground(fallCtx, c * cell, r * cell, cell, r, c);
-        for (let r = 0; r < FALL_ROWS; r++) {
-          const isFlash = flashingRows.includes(r);
-          for (let c = 0; c < FALL_COLS; c++) if (fallBoard[r][c]) {
-            if (isFlash && flashHide) { if (config.theme !== 'lcd-2000') { fallCtx.fillStyle = '#ffffff'; fallCtx.fillRect(c * cell + 1, r * cell + 1, cell - 2, cell - 2); } }
-            else drawThemedBlock(fallCtx, c * cell, r * cell, cell, fallBoard[r][c], 1);
-          }
-        }
-        if (slowMoMs > 0) { fallCtx.fillStyle = 'rgba(56, 189, 248, 0.08)'; fallCtx.fillRect(0, 0, w, h); }
-        if (config.showGhost && currentFall && !isGameOver) {
-          let gy = currentFall.y; while (!fallCollides(currentFall.matrix, currentFall.x, gy + 1)) gy++;
-          if (gy > currentFall.y) for (let r = 0; r < currentFall.matrix.length; r++) for (let c = 0; c < currentFall.matrix[r].length; c++) if (currentFall.matrix[r][c] && gy + r >= 0) drawGhostCell(fallCtx, (currentFall.x + c) * cell, (gy + r) * cell, cell, currentFall.color, true);
-        }
-        if (currentFall && !isGameOver) for (let r = 0; r < currentFall.matrix.length; r++) for (let c = 0; c < currentFall.matrix[r].length; c++) if (currentFall.matrix[r][c] && currentFall.y + r >= 0) drawThemedBlock(fallCtx, (currentFall.x + c) * cell, (currentFall.y + r) * cell, cell, currentFall.color, 1);
-        renderFX(fallCtx, cell, w);
-        fallCtx.restore();
-      }
-
       function renderFX(ctx, cell, widthPx) {
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.012; p.life -= 0.04;
@@ -1203,7 +1029,6 @@
       }
       function handleRotateAction() {
         if (isPaused || isStudioOpen || isGameOver) return;
-        if (!isPuzzleMechanic()) { rotateFall(); return; }
         if (!config.enableRotate) return;
         skillArmed = false;
         let slot = selectedSlot; if (slot < 0 || !tray[slot]) slot = tray.findIndex(p => p !== null);
@@ -1220,29 +1045,15 @@
         } else if (config.mechanic === 'bp-10') {
           skillCharges--; selectedSlot = -1; dragging = null; refillMiniTray(); sfxZap();
           addFloatingText('Peças Mini!', 5, 5, '#34d399'); updateHUD(); checkFitNoMoves();
-        } else if (config.mechanic === 'falling') {
-          if (slowMoMs > 0) return;
-          skillCharges--; slowMoMs = 8000; setStatus('Câmera Lenta'); sfxSlow();
-          addFloatingText('Lento 8s!', 5, 10, '#38bdf8'); updateHUD();
         }
       }
       function handleSwapAction() {
         if (isPaused || isStudioOpen || isGameOver || swaps <= 0) return;
-        if (isPuzzleMechanic()) {
-          swaps--; skillArmed = false; selectedSlot = -1; dragging = null; refillTray(); sfxSwap(); updateHUD(); checkFitNoMoves();
-        } else if (currentFall) {
-          const fresh = randomFallPiece(currentFall.name);
-          const nx = Math.min(FALL_COLS - fresh.matrix[0].length, Math.max(0, currentFall.x)), ny = Math.max(0, currentFall.y);
-          if (!fallCollides(fresh.matrix, nx, ny)) { swaps--; currentFall = { ...fresh, x: nx, y: ny }; sfxSwap(); updateHUD(); }
-        }
+        swaps--; skillArmed = false; selectedSlot = -1; dragging = null; refillTray(); sfxSwap(); updateHUD(); checkFitNoMoves();
       }
 
-      function setStatus(txt) { statusBadge.textContent = txt; fallStatusText.textContent = txt; }
-      function getRiseIntervalMs() { return Math.max(3800, (isPuzzleMechanic() ? 15500 : 12000) - (level - 1) * 1150); }
-      function getFallDropMs() {
-        const base = Math.max(85, Math.round(740 * Math.pow(0.84, level - 1)));
-        return slowMoMs > 0 ? base * 2.4 : base;
-      }
+      function setStatus(txt) { statusBadge.textContent = txt; }
+      function getRiseIntervalMs() { return Math.max(3800, 15500 - (level - 1) * 1150); }
       function formatTime(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
 
       function updateHUD() {
@@ -1250,10 +1061,9 @@
         scoreEl.textContent = String(score);
         bestEl.textContent = String(bestScore);
         levelEl.textContent = String(level);
-        fallLinesEl.textContent = String(linesCleared);
         dimToggleBtn.textContent = `Visão: ${config.viewDim.toUpperCase()}`;
 
-        if (!isGameOver && !isPaused && !isStudioOpen && !skillArmed && slowMoMs === 0) {
+        if (!isGameOver && !isPaused && !isStudioOpen && !skillArmed) {
           setStatus(`Nível ${level} • ${getDifficultyLabel(level)}`);
         }
 
@@ -1267,7 +1077,7 @@
         btnSkill.className = `big-btn px-2 py-2.5 rounded-xl bg-gradient-to-b ${sk.cls} text-white font-bold text-sm sm:text-base flex items-center justify-center gap-1.5`;
 
         skillCountEl.textContent = String(skillCharges); swapCountEl.textContent = String(swaps);
-        const showRotateBtn = isPuzzleMechanic() && config.enableRotate, showSkillBtn = config.enablePowers;
+        const showRotateBtn = config.enableRotate, showSkillBtn = config.enablePowers;
         btnRotateFit.classList.toggle('hidden', !showRotateBtn);
         btnSkill.classList.toggle('hidden', !showSkillBtn);
 
@@ -1275,14 +1085,14 @@
         powerBar.classList.remove('grid-cols-1', 'grid-cols-2', 'grid-cols-3');
         powerBar.classList.add(`grid-cols-${visibleCount}`);
 
-        btnSkill.disabled = skillCharges <= 0 || isGameOver || (config.mechanic === 'falling' && slowMoMs > 0);
-        btnSkill.classList.toggle('armed', skillArmed || slowMoMs > 0);
+        btnSkill.disabled = skillCharges <= 0 || isGameOver;
+        btnSkill.classList.toggle('armed', skillArmed);
         btnSwap.disabled = swaps <= 0 || isGameOver;
         btnRotateFit.disabled = isGameOver;
       }
 
       function triggerGameOver(title, sub) {
-        isGameOver = true; skillArmed = false; slowMoMs = 0; dragging = null; selectedSlot = -1;
+        isGameOver = true; skillArmed = false; dragging = null; selectedSlot = -1;
         setStatus('Fim de Jogo'); showStatusOverlay(title, sub, 'Jogar Novamente'); sfxGameOver(); updateHUD();
       }
       function showStatusOverlay(title, sub, btnText) {
@@ -1316,9 +1126,7 @@
 
       function applyLayoutAndTheme() {
         document.body.setAttribute('data-theme', config.theme);
-        const isPuz = isPuzzleMechanic();
-        puzzleArea.classList.toggle('hidden', !isPuz); fallArea.classList.toggle('hidden', isPuz); fallingControls.classList.toggle('hidden', isPuz);
-        const mechLabel = { 'bp-8': '8×8', 'bp-9': '9×9 Quadrantes', 'bp-10': '10×10', 'falling': '10×20 Caindo' }[config.mechanic];
+        const mechLabel = { 'bp-8': '8×8', 'bp-9': '9×9 Quadrantes', 'bp-10': '10×10' }[config.mechanic];
         const modeLabel = { classic: 'Clássico', rising: 'Subindo', timed: '2 Min' }[config.mode];
         modeHeaderTag.textContent = `${mechLabel} • ${modeLabel}`;
       }
@@ -1327,19 +1135,14 @@
         applyLayoutAndTheme();
         score = 0; linesCleared = 0; level = config.startLevel; streak = 0;
         skillCharges = 2; swaps = 3; linesTowardSkill = 0; linesTowardSwap = 0;
-        skillArmed = false; slowMoMs = 0; timeLeftMs = 120000; riseCounterMs = 0;
+        skillArmed = false; timeLeftMs = 120000; riseCounterMs = 0;
         isPaused = false; isStudioOpen = false; isGameOver = false;
         particles = []; floatingTexts = []; clearingCells = [];
         screenOverlay.classList.add('hidden');
 
-        if (isPuzzleMechanic()) {
-          gridSize = getPuzzleGridSize();
-          fitGrid = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
-          selectedSlot = -1; dragging = null; hoverCell = null; refillTray();
-        } else {
-          fallBoard = Array.from({ length: FALL_ROWS }, () => Array(FALL_COLS).fill(null));
-          flashingRows = []; flashTicks = 0; dropCounter = 0; nextFall = randomFallPiece(); spawnFallPiece();
-        }
+        gridSize = getPuzzleGridSize();
+        fitGrid = Array.from({ length: gridSize }, () => Array(gridSize).fill(null));
+        selectedSlot = -1; dragging = null; hoverCell = null; refillTray();
         updateHUD();
         requestAnimationFrame(resizeCanvases);
         lastTime = performance.now();
@@ -1347,48 +1150,31 @@
 
       function resizeCanvases() {
         const dpr = window.devicePixelRatio || 1;
-        if (isPuzzleMechanic()) {
-          const cRect = boardContainer.getBoundingClientRect();
-          const bSize = Math.max(120, Math.floor(Math.min(cRect.width - 12, cRect.height - 12)));
-          puzzleCanvas.style.width = `${bSize}px`; puzzleCanvas.style.height = `${bSize}px`;
-          puzzleCanvas.width = Math.floor(bSize * dpr); puzzleCanvas.height = Math.floor(bSize * dpr);
-          fitMetrics = { size: bSize, cell: bSize / gridSize, dpr };
+        const cRect = boardContainer.getBoundingClientRect();
+        const bSize = Math.max(120, Math.floor(Math.min(cRect.width - 12, cRect.height - 12)));
+        puzzleCanvas.style.width = `${bSize}px`; puzzleCanvas.style.height = `${bSize}px`;
+        puzzleCanvas.width = Math.floor(bSize * dpr); puzzleCanvas.height = Math.floor(bSize * dpr);
+        fitMetrics = { size: bSize, cell: bSize / gridSize, dpr };
 
-          const tRect = trayCanvas.getBoundingClientRect();
-          trayCanvas.width = Math.max(120, Math.floor(tRect.width * dpr)); trayCanvas.height = Math.max(60, Math.floor(tRect.height * dpr));
-          trayMetrics = { width: tRect.width, height: tRect.height, dpr };
-        } else {
-          const fRect = fallContainer.getBoundingClientRect();
-          const maxH = Math.max(200, fRect.height - 12), maxW = Math.max(100, fRect.width - 12);
-          const fH = Math.floor(Math.min(maxH, maxW * 2)), fW = Math.floor(fH / 2);
-          fallCanvas.style.width = `${fW}px`; fallCanvas.style.height = `${fH}px`;
-          fallCanvas.width = Math.floor(fW * dpr); fallCanvas.height = Math.floor(fH * dpr);
-
-          const nRect = nextCanvas.getBoundingClientRect();
-          nextCanvas.width = Math.max(40, Math.floor(nRect.width * dpr)); nextCanvas.height = Math.max(40, Math.floor(nRect.height * dpr));
-          drawFallNext();
-        }
+        const tRect = trayCanvas.getBoundingClientRect();
+        trayCanvas.width = Math.max(120, Math.floor(tRect.width * dpr)); trayCanvas.height = Math.max(60, Math.floor(tRect.height * dpr));
+        trayMetrics = { width: tRect.width, height: tRect.height, dpr };
       }
 
       function gameLoop(time = 0) {
         const dt = Math.min(100, time - lastTime); lastTime = time; pulseTick++;
         if (!isPaused && !isStudioOpen && !isGameOver) {
-          if (slowMoMs > 0) { slowMoMs = Math.max(0, slowMoMs - dt); if (slowMoMs === 0) updateHUD(); }
           if (config.mode === 'timed') {
             timeLeftMs -= dt;
             if (timeLeftMs <= 0) { timeLeftMs = 0; updateHUD(); triggerGameOver('Tempo Esgotado!', `Nível ${level} • Pontos: ${score}`); }
             else meterVal.textContent = formatTime(timeLeftMs);
           } else if (config.mode === 'rising') {
             riseCounterMs += dt; const iv = getRiseIntervalMs();
-            if (riseCounterMs >= iv) { riseCounterMs = 0; if (isPuzzleMechanic()) pushFitRisingRow(); else pushFallRisingRow(); }
+            if (riseCounterMs >= iv) { riseCounterMs = 0; pushFitRisingRow(); }
             meterVal.textContent = `${Math.max(0, Math.ceil((iv - riseCounterMs) / 1000))}s`;
           }
-          if (!isPuzzleMechanic()) {
-            if (flashingRows.length > 0) { flashTicks++; if (flashTicks >= 16) finalizeFallClear(); }
-            else { dropCounter += dt; if (dropCounter >= getFallDropMs()) dropFallStep(false); }
-          }
         }
-        if (isPuzzleMechanic()) renderPuzzle(); else renderFalling();
+        renderPuzzle();
         animId = requestAnimationFrame(gameLoop);
       }
 
@@ -1403,7 +1189,7 @@
 
       let pointerDownInfo = null;
       trayCanvas.addEventListener('pointerdown', (e) => {
-        if (!isPuzzleMechanic() || isPaused || isStudioOpen || isGameOver) return;
+        if (isPaused || isStudioOpen || isGameOver) return;
         ensureAudio();
         const rect = trayCanvas.getBoundingClientRect(), slot = Math.min(2, Math.max(0, Math.floor(((e.clientX - rect.left) / rect.width) * 3)));
         if (!tray[slot]) return;
@@ -1413,7 +1199,7 @@
       });
 
       window.addEventListener('pointermove', (e) => {
-        if (!isPuzzleMechanic() || isPaused || isStudioOpen || isGameOver) return;
+        if (isPaused || isStudioOpen || isGameOver) return;
         if (pointerDownInfo) {
           if (!pointerDownInfo.moved && Math.hypot(e.clientX - pointerDownInfo.startX, e.clientY - pointerDownInfo.startY) > 6) {
             pointerDownInfo.moved = true; selectedSlot = -1;
@@ -1436,31 +1222,19 @@
       });
 
       puzzleCanvas.addEventListener('pointerdown', (e) => {
-        if (!isPuzzleMechanic() || isPaused || isStudioOpen || isGameOver) return;
+        if (isPaused || isStudioOpen || isGameOver) return;
         ensureAudio();
         if (skillArmed) { const t = getFitCellFromPointer(e.clientX, e.clientY, null, false); if (t) executeBoardSkillAt(t.row, t.col); return; }
         if (selectedSlot >= 0 && tray[selectedSlot]) { const t = getFitCellFromPointer(e.clientX, e.clientY, tray[selectedSlot], false); if (t) placeFitPiece(selectedSlot, t.row, t.col); }
       });
       puzzleCanvas.addEventListener('pointerleave', () => { if (!dragging) hoverCell = null; });
 
-      function bindHold(id, fn, ms = 80) {
-        const el = document.getElementById(id); let t1 = null, t2 = null;
-        const stop = () => { clearTimeout(t1); clearInterval(t2); el.classList.remove('pressed'); };
-        el.addEventListener('pointerdown', (e) => { e.preventDefault(); ensureAudio(); el.classList.add('pressed'); fn(); t1 = setTimeout(() => { t2 = setInterval(fn, ms); }, 170); });
-        el.addEventListener('pointerup', stop); el.addEventListener('pointerleave', stop); el.addEventListener('pointercancel', stop);
-      }
 
-      bindHold('btnLeft', () => moveFall(-1), 80);
-      bindHold('btnRight', () => moveFall(1), 80);
-      bindHold('btnDown', () => dropFallStep(true), 55);
-      document.getElementById('btnRotateFall').addEventListener('pointerdown', (e) => { e.preventDefault(); ensureAudio(); rotateFall(); });
-      document.getElementById('btnDrop').addEventListener('pointerdown', (e) => { e.preventDefault(); ensureAudio(); hardDropFall(); });
 
       dimToggleBtn.addEventListener('click', () => {
         ensureAudio(); sfxPickup();
         config.viewDim = config.viewDim === '3d' ? '2d' : '3d';
         applyLayoutAndTheme(); updateHUD();
-        if (!isPuzzleMechanic()) drawFallNext();
       });
 
       btnRotateFit.addEventListener('click', () => { ensureAudio(); handleRotateAction(); });
@@ -1479,7 +1253,7 @@
           showRewardedAd(() => {
             skillCharges = Math.min(5, skillCharges + 1);
             swaps = Math.min(5, swaps + 1);
-            addFloatingText('+1 Poder e +1 Troca!', isPuzzleMechanic() ? gridSize / 2 : 5, isPuzzleMechanic() ? gridSize / 2 : 10, '#fde047');
+            addFloatingText('+1 Poder e +1 Troca!', gridSize / 2, gridSize / 2, '#fde047');
             sfxLevelUp();
             updateHUD();
           });
@@ -1505,19 +1279,11 @@
       applyStudioBtn.addEventListener('click', () => { ensureAudio(); config = { ...draftConfig }; initGame(); });
 
       window.addEventListener('keydown', (e) => {
-        if (['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'].includes(e.code)) e.preventDefault();
         ensureAudio();
         if (e.code === 'KeyP') { togglePause(); return; }
         if (e.code === 'KeyB') { handleSkillAction(); return; }
         if (e.code === 'KeyC') { handleSwapAction(); return; }
         if (e.code === 'KeyR') { handleRotateAction(); return; }
-        if (!isPuzzleMechanic()) {
-          if (e.code === 'ArrowLeft' || e.code === 'KeyA') moveFall(-1);
-          else if (e.code === 'ArrowRight' || e.code === 'KeyD') moveFall(1);
-          else if (e.code === 'ArrowDown' || e.code === 'KeyS') dropFallStep(true);
-          else if (e.code === 'ArrowUp' || e.code === 'KeyW') rotateFall();
-          else if (e.code === 'Space') hardDropFall();
-        }
       });
 
       window.addEventListener('resize', resizeCanvases);

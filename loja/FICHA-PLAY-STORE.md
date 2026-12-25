@@ -8,11 +8,11 @@
 
 Mestre dos Blocos é um quebra-cabeça de encaixe simples de aprender: arraste as peças para o tabuleiro, complete linhas e colunas e supere seu recorde.
 
-• 4 estilos de jogo: tabuleiros 8×8, 9×9 e 10×10, e blocos caindo
+• 3 tabuleiros: 8×8, 9×9 e 10×10
 • 3 desafios: Clássico, Subindo e 2 Minutos
 • 5 visuais: Neon, Madeira, Pixel, LCD retrô e Escuro
 • Visão 2D ou 3D
-• Habilidades especiais: Bomba, Raio, Peças Mini e Câmera Lenta
+• Habilidades especiais: Bomba, Raio e Peças Mini
 • Funciona sem internet e sem cadastro
 
 O jogo é gratuito e contém anúncios. Assistir a um anúncio para ganhar habilidades extras é sempre opcional.
