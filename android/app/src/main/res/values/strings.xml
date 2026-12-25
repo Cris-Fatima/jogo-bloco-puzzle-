@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mestre dos Blocos</string>
+    <string name="title_activity_main">Mestre dos Blocos</string>
+    <string name="package_name">com.cristech.mestredosblocos</string>
+    <string name="custom_url_scheme">com.cristech.mestredosblocos</string>
+    <string name="admob_app_id">ca-app-pub-3739937766907517~8290598025</string>
+</resources>

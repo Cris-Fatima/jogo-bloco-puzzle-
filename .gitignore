@@ -1,0 +1,7 @@
+node_modules/
+www/
+dist/
+# Chave de assinatura: NUNCA enviar ao GitHub
+*.jks
+*.keystore
+keystore.properties
